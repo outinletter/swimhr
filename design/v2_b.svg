@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6FBFF"/><stop offset="1" stop-color="#9EDCF5"/></linearGradient>
+<linearGradient id="drop" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="0.55" stop-color="#2563EB"/><stop offset="1" stop-color="#1E1B6B"/></linearGradient>
+<linearGradient id="pulse" x1="0" x2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.6"/><stop offset="0.5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.6"/></linearGradient>
+<radialGradient id="hl" cx="0.35" cy="0.3" r="0.4"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.65"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="30" stdDeviation="30" flood-color="#0B3B7A" flood-opacity="0.35"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<path d="M512 150 C512 150 270 430 270 600 C270 740 380 860 512 860 C644 860 754 740 754 600 C754 430 512 150 512 150 Z" fill="url(#drop)" filter="url(#sh)"/>
+<path d="M512 150 C512 150 270 430 270 600 C270 740 380 860 512 860 C644 860 754 740 754 600 C754 430 512 150 512 150 Z" fill="url(#hl)"/>
+<polyline points="300,620 420,620 458,540 506,710 552,580 582,620 724,620" fill="none" stroke="url(#pulse)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="582" cy="620" r="26" fill="#FB7185" stroke="#FFFFFF" stroke-width="10"/>
+</svg>

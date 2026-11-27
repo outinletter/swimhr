@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="460 30 180 180">
+<rect x="460" y="30" width="180" height="180" fill="#0EA5E9"/>
+<g fill="#FFFFFF" opacity="0.85"><circle cx="476" cy="66" r="6"/><circle cx="496" cy="66" r="6"/><circle cx="516" cy="66" r="6"/><circle cx="536" cy="66" r="6"/><circle cx="556" cy="66" r="6"/><circle cx="576" cy="66" r="6"/><circle cx="596" cy="66" r="6"/><circle cx="616" cy="66" r="6"/><circle cx="476" cy="174" r="6"/><circle cx="496" cy="174" r="6"/><circle cx="516" cy="174" r="6"/><circle cx="536" cy="174" r="6"/><circle cx="556" cy="174" r="6"/><circle cx="576" cy="174" r="6"/><circle cx="596" cy="174" r="6"/><circle cx="616" cy="174" r="6"/></g>
+<rect x="470" y="110" width="160" height="20" rx="10" fill="#0369A1"/>
+<rect x="470" y="110" width="110" height="20" rx="10" fill="#FFFFFF"/>
+<circle cx="580" cy="120" r="17" fill="#EF4444" stroke="#FFFFFF" stroke-width="5"/>
+<path d="M580 129 C572 123 568 119 568 115 C568 112 570 110 573 110 C576 110 578 112 580 114 C582 112 584 110 587 110 C590 110 592 112 592 115 C592 119 588 123 580 129 Z" fill="#FFFFFF"/>
+</svg>

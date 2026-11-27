@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#041634"/><stop offset="0.55" stop-color="#073B73"/><stop offset="1" stop-color="#0A8FC9"/></linearGradient>
+<linearGradient id="zone" x1="0" x2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="0.35" stop-color="#2DD4BF"/><stop offset="0.6" stop-color="#A3E635"/><stop offset="0.8" stop-color="#FBBF24"/><stop offset="1" stop-color="#FB7185"/></linearGradient>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+<radialGradient id="dot" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCEFFF"/></radialGradient>
+<filter id="sh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity="0.35"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<g fill="none" stroke="#7DD3FC" stroke-linecap="round" opacity="0.18" stroke-width="10">
+<path d="M-40 760 C160 700 330 820 520 760 S880 700 1080 760"/>
+<path d="M-40 850 C160 790 330 910 520 850 S880 790 1080 850" opacity="0.7"/>
+<path d="M-40 940 C160 880 330 1000 520 940 S880 880 1080 940" opacity="0.5"/>
+</g>
+<g fill="none" stroke="#FFFFFF" stroke-width="6">
+<ellipse cx="640" cy="512" rx="200" ry="200" opacity="0.07"/>
+<ellipse cx="640" cy="512" rx="150" ry="150" opacity="0.12"/>
+</g>
+<rect x="152" y="462" width="720" height="100" rx="50" fill="#02122B" opacity="0.45"/>
+<rect x="162" y="472" width="700" height="80" rx="40" fill="url(#zone)" filter="url(#sh)"/>
+<rect x="162" y="472" width="700" height="80" rx="40" fill="url(#gloss)"/>
+<circle cx="640" cy="512" r="150" fill="url(#glow)"/>
+<circle cx="640" cy="512" r="88" fill="url(#dot)" filter="url(#sh)"/>
+<circle cx="640" cy="512" r="88" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="4"/>
+<path d="M640 548 C612 528 598 514 598 496 C598 482 609 472 622 472 C631 472 637 477 640 484 C643 477 649 472 658 472 C671 472 682 482 682 496 C682 514 668 528 640 548 Z" fill="#F43F5E"/>
+</svg>
