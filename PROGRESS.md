@@ -24,7 +24,7 @@
 - 랩 길이 25 yd는 22.86 m로 저장.
 
 ## 최근 세션 로그
-- 2026-11-28 — 워치 표준 컨트롤(워터락·Split·일시정지·종료, 가로=컨트롤/세로=지표), 데모 모드·SwimHRWatchUITests(스크린샷용), 아이폰 광고 스크린샷(ko 한국어, en/ja/zh 영어) 업로드 / 푸시 후 Xcode Cloud로 워치 스크린샷, 제출 남음
+- 2026-11-28 — 워치 표준 컨트롤(워터락·Split·일시정지·종료, 가로=컨트롤/세로=지표), 데모 모드·SwimHRWatchUITests(스크린샷용), 아이폰 광고 스크린샷(ko 한국어, en/ja/zh 영어) 업로드 / 푸시함(489237e), zh 포함 4개 언어 스크린샷 완료 / Xcode Cloud 워크플로(Default: Test watchOS SwimHRWatchScreenshots + Archive iOS) 생성, Build 1 실행 중 / 결과 첨부에서 워치 스크린샷 받아 업로드 후 제출
 - 2026-11-28 — 심사 준비: 처리방침 swimhr.html 게시, 설정에 처리방침 링크·의료기기 아님 문구, PrivacyInfo, 암호화 키, 1.0(3) 업로드, ASC 메타·심사 메모 입력 / 무료·전체 지역, 빌드 3 연결 / 스크린샷 받으면 업로드 후 제출
 - 2026-11-28 — 목록을 기본 List로 전환(swipeActions·contextMenu 삭제, 확인창 유지, 빈 상태 ContentUnavailableView, 오류 alert, 설정 Done 위치), SwipeToDelete.swift 삭제, 설치함 / 화면 확인 남음
 - 2026-11-28 — 스와이프 끝에 상세 화면이 열리던 문제: NavigationLink를 탭 제스처+navigationDestination으로 교체, 설치함 / 화면 확인 남음
