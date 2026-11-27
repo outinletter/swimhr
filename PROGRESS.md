@@ -2,7 +2,7 @@
 
 ## 현재 상태
 - iPhone + Watch 두 타깃 생성, 서명 없이 기기용 빌드 통과(경고 0).
-- 팀 A7QB8PT33N, 번들 com.addvalute.swimhr로 서명 빌드 후 iPhone 16 Pro에 설치(2026-11-27). 화면·워치 설치 미확인. 앱 아이콘 적용(design/v5.png).
+- 팀 A7QB8PT33N, 번들 com.addvalue.swimhr로 서명 빌드 후 iPhone 16 Pro에 설치(2026-11-27). 화면·워치 설치 미확인. 앱 아이콘 적용(design/v5.png).
 - git init만 했고 커밋 없음.
 
 ## 다음 할 일
@@ -24,6 +24,14 @@
 - 랩 길이 25 yd는 22.86 m로 저장.
 
 ## 최근 세션 로그
+- 2026-11-28 — 워치 표준 컨트롤(워터락·Split·일시정지·종료, 가로=컨트롤/세로=지표), 데모 모드·SwimHRWatchUITests(스크린샷용), 아이폰 광고 스크린샷(ko 한국어, en/ja/zh 영어) 업로드 / 푸시 후 Xcode Cloud로 워치 스크린샷, 제출 남음
+- 2026-11-28 — 심사 준비: 처리방침 swimhr.html 게시, 설정에 처리방침 링크·의료기기 아님 문구, PrivacyInfo, 암호화 키, 1.0(3) 업로드, ASC 메타·심사 메모 입력 / 무료·전체 지역, 빌드 3 연결 / 스크린샷 받으면 업로드 후 제출
+- 2026-11-28 — 목록을 기본 List로 전환(swipeActions·contextMenu 삭제, 확인창 유지, 빈 상태 ContentUnavailableView, 오류 alert, 설정 Done 위치), SwipeToDelete.swift 삭제, 설치함 / 화면 확인 남음
+- 2026-11-28 — 스와이프 끝에 상세 화면이 열리던 문제: NavigationLink를 탭 제스처+navigationDestination으로 교체, 설치함 / 화면 확인 남음
+- 2026-11-28 — 스와이프 중 상세 화면으로 넘어가는 문제 수정(드래그 중·열린 상태에서 행 탭 차단), 빌드 통과 / 설치함 / 화면 확인 남음
+- 2026-11-28 — 기록 스와이프 삭제(SwimHR/SwipeToDelete.swift, 확인창 후 HealthKit 삭제) 추가, 설치 / 화면 확인·커밋 남음
+- 2026-11-28 — 원색을 파스텔 팔레트(Shared/Pastel.swift)로 교체, 아이폰 설치 / 화면 확인·커밋 남음
+- 2026-11-28 — Bundle ID com.addvalue.swimhr로 수정, 새 ASC 앱(6840049935) 등록·tester 그룹·1.0(2) 업로드 / 예전 앱(6839938740) 정리·기기 확인 남음
 - 2026-11-27 — 워치 가로 스와이프 컨트롤, 첫 커밋(3836dbb), 1.0(3) 업로드 / 원격 저장소 없음·기기 확인 남음
 - 2026-11-27 — 상세 화면 디자인 개선(단위 소문자, 비교 카드 재배치, 심박 Min/Avg/Max), 1.0(2) TestFlight 업로드 / 화면 확인 남음
 - 2026-11-27 — ASC 앱 등록, 1.0(1) TestFlight 업로드 / 처리 완료·수출 규정 답변 확인 남음

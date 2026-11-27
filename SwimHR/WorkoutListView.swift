@@ -5,6 +5,7 @@ import HealthKit
 struct WorkoutListView: View {
     @EnvironmentObject var store: SwimStore
     @State private var showSettings = false
+    @State private var pendingDelete: HKWorkout?
     @State private var period: StatPeriod = .week
     @State private var anchor = Date.now
 
@@ -20,51 +21,72 @@ struct WorkoutListView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 12) {
-                    if let error = store.error {
-                        Text(error).foregroundStyle(.red)
-                    }
+            List {
+                Section {
                     Picker("", selection: $period) {
                         ForEach(StatPeriod.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    periodNavigator
-                    summaryCard
+                    .cardRow()
+                    periodNavigator.cardRow()
+                    summaryCard.cardRow()
                     if let bucket = period.bucket {
                         HealthCard(title: tr("Distance"), systemImage: "figure.pool.swim") {
                             Chart(buckets(bucket), id: \.date) {
                                 BarMark(x: .value(tr("Day"), $0.date, unit: bucket),
                                         y: .value(tr("Distance"), $0.meters))
-                                    .foregroundStyle(.cyan.gradient)
+                                    .foregroundStyle(.pCyan.gradient)
                                     .cornerRadius(3)
                             }
                             .frame(height: 150)
                         }
+                        .cardRow()
                     }
                     NavigationLink { AnalysisView() } label: { analysisLink }
                         .buttonStyle(.plain)
-                    SectionHeader(title: tr("Swims"))
+                        .cardRow()
+                }
+                Section {
                     if current.isEmpty {
-                        HealthCard(title: tr("No swims in this period"), systemImage: "applewatch") {
-                            Text(tr("Start a swim with SwimHR on Apple Watch. It will appear here."))
-                                .foregroundStyle(.secondary)
-                        }
+                        ContentUnavailableView(tr("No swims in this period"), systemImage: "applewatch",
+                                               description: Text(tr("Start a swim with SwimHR on Apple Watch. It will appear here.")))
+                            .listRowBackground(Color.clear)
                     }
                     ForEach(current, id: \.uuid) { w in
                         NavigationLink { WorkoutDetailView(workout: w) } label: { WorkoutRow(workout: w) }
-                            .buttonStyle(.plain)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button(role: .destructive) { pendingDelete = w } label: {
+                                    Label(tr("Delete"), systemImage: "trash")
+                                }
+                            }
+                            .contextMenu {
+                                Button(role: .destructive) { pendingDelete = w } label: {
+                                    Label(tr("Delete"), systemImage: "trash")
+                                }
+                            }
                     }
+                } header: {
+                    Text(tr("Swims")).font(.title3.bold()).foregroundStyle(.primary).textCase(nil)
                 }
-                .padding(.horizontal)
-                .padding(.bottom, 24)
             }
-            .background(Color(.systemGroupedBackground))
+            .listStyle(.insetGrouped)
+            .listSectionSpacing(12)
             .navigationTitle("SwimHR")
             .toolbar {
                 Button { showSettings = true } label: { Image(systemName: "gearshape") }
+                    .accessibilityLabel(tr("Settings"))
             }
             .sheet(isPresented: $showSettings) { SettingsView() }
+            .confirmationDialog(tr("Delete this swim from Health?"), isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }), titleVisibility: .visible) {
+                Button(tr("Delete"), role: .destructive) {
+                    if let w = pendingDelete { Task { await store.delete(w) } }
+                }
+            }
+            .alert(tr("Couldn't complete the action"), isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(store.error ?? "")
+            }
             .task { await store.load() }
             .refreshable { await store.load() }
             .onChange(of: period) { anchor = .now }
@@ -92,17 +114,17 @@ struct WorkoutListView: View {
         return HealthCard(title: tr("Summary"), systemImage: "chart.bar.xaxis",
                           trailing: String(format: tr("%d swims"), cur.count)) {
             LazyVGrid(columns: grid, alignment: .leading, spacing: 14) {
-                CompareTile(label: tr("Distance"), value: "\(Int(cur.meters))", unit: "m", tint: .cyan,
+                CompareTile(label: tr("Distance"), value: "\(Int(cur.meters))", unit: "m", tint: .pCyan,
                             current: cur.meters, previous: prev.meters)
-                CompareTile(label: tr("Time"), value: SwimFormat.duration(cur.duration), tint: .yellow,
+                CompareTile(label: tr("Time"), value: SwimFormat.duration(cur.duration), tint: .pYellow,
                             current: cur.duration, previous: prev.duration)
                 CompareTile(label: tr("Pace"), value: cur.pace.map { SwimFormat.duration($0) } ?? "--", unit: "/100m",
                             current: cur.pace, previous: prev.pace, lowerIsBetter: true)
-                CompareTile(label: tr("Avg. Heart Rate"), value: cur.avgHR.map { "\(Int($0))" } ?? "--", unit: "bpm", tint: .red,
+                CompareTile(label: tr("Avg. Heart Rate"), value: cur.avgHR.map { "\(Int($0))" } ?? "--", unit: "bpm", tint: .pRed,
                             current: cur.avgHR, previous: prev.avgHR, lowerIsBetter: true)
-                CompareTile(label: tr("Active Energy"), value: "\(Int(cur.energy))", unit: "kcal", tint: .pink,
+                CompareTile(label: tr("Active Energy"), value: "\(Int(cur.energy))", unit: "kcal", tint: .pPink,
                             current: cur.energy, previous: prev.energy)
-                CompareTile(label: tr("Training Load"), value: "\(Int(cur.trimp))", tint: .purple,
+                CompareTile(label: tr("Training Load"), value: "\(Int(cur.trimp))", tint: .pPurple,
                             current: cur.trimp, previous: prev.trimp)
             }
             Text(tr("Compared with the previous period"))
@@ -113,19 +135,17 @@ struct WorkoutListView: View {
     private var analysisLink: some View {
         HStack(spacing: 12) {
             Image(systemName: "brain.head.profile")
-                .font(.title2).foregroundStyle(.purple)
+                .font(.title2).foregroundStyle(.pPurple)
                 .frame(width: 44, height: 44)
-                .background(Color.purple.opacity(0.15), in: Circle())
+                .background(Color.pPurple.opacity(0.15), in: Circle())
             VStack(alignment: .leading) {
                 Text(tr("Analysis")).font(.headline)
                 Text(tr("Training load, CSS, trends and personal bests"))
                     .font(.footnote).foregroundStyle(.secondary)
             }
             Spacer()
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
         }
-        .padding(12)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+        .padding(.vertical, 4)
     }
 
     private func buckets(_ b: Calendar.Component) -> [(date: Date, meters: Double)] {
@@ -147,14 +167,14 @@ struct WorkoutRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: workout.isOpenWater ? "figure.open.water.swim" : "figure.pool.swim")
-                .font(.title2).foregroundStyle(.cyan)
+                .font(.title2).foregroundStyle(.pCyan)
                 .frame(width: 48, height: 48)
-                .background(Color.cyan.opacity(0.15), in: Circle())
+                .background(Color.pCyan.opacity(0.15), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text(workout.isOpenWater ? tr("Open Water Swim") : tr("Pool Swim")).font(.subheadline)
                 BigValue(value: "\(Int(workout.swimMeters))", unit: "m",
                          font: .system(.title2, design: .rounded).weight(.semibold))
-                    .foregroundStyle(.cyan)
+                    .foregroundStyle(.pCyan)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 4) {
@@ -163,13 +183,11 @@ struct WorkoutRow: View {
                 Text(SwimFormat.duration(workout.duration)).font(.footnote.monospacedDigit())
                 if let hr = workout.avgHR {
                     Label("\(Int(hr))", systemImage: "heart.fill")
-                        .font(.footnote.monospacedDigit()).foregroundStyle(.red)
+                        .font(.footnote.monospacedDigit()).foregroundStyle(.pRed)
                 }
             }
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
         }
-        .padding(12)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+        .padding(.vertical, 4)
     }
 }
 
@@ -211,9 +229,25 @@ struct SettingsView: View {
                 } footer: {
                     Text(tr("Swim 400 m and 200 m all-out with full rest between. Used to calculate Critical Swim Speed."))
                 }
+                Section {
+                    Link(tr("Privacy Policy"), destination: URL(string: "https://outinletter.github.io/privacy-policy/swimhr.html")!)
+                } footer: {
+                    Text(tr("SwimHR is not a medical device. Heart rate zones and training metrics are estimates for fitness use only."))
+                }
             }
             .navigationTitle(tr("Settings"))
-            .toolbar { Button(tr("Done")) { dismiss() } }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button(tr("Done")) { dismiss() } }
+            }
         }
+    }
+}
+
+private extension View {
+    /// Shows a card as a borderless List row so it keeps its own background.
+    func cardRow() -> some View {
+        listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
     }
 }

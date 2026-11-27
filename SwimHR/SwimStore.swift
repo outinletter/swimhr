@@ -47,7 +47,7 @@ final class SwimStore: ObservableObject {
             HKQuantityType(.activeEnergyBurned)
         ]
         do {
-            try await health.requestAuthorization(toShare: [], read: read)
+            try await health.requestAuthorization(toShare: [HKObjectType.workoutType()], read: read)
             let descriptor = HKSampleQueryDescriptor(
                 predicates: [.workout(HKQuery.predicateForWorkouts(with: .swimming))],
                 sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)],
@@ -55,6 +55,15 @@ final class SwimStore: ObservableObject {
             workouts = try await descriptor.result(for: health)
         } catch {
             self.error = error.localizedDescription
+        }
+    }
+
+    func delete(_ workout: HKWorkout) async {
+        do {
+            try await health.delete(workout)
+            workouts.removeAll { $0.uuid == workout.uuid }
+        } catch {
+            self.error = tr("Only swims recorded by SwimHR can be deleted.")
         }
     }
 

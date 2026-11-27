@@ -16,14 +16,14 @@ struct WorkoutDetailView: View {
                 header
                 HealthCard(title: tr("Workout Details"), systemImage: "list.bullet", tint: .secondary) {
                     LazyVGrid(columns: grid, alignment: .leading, spacing: 14) {
-                        MetricTile(label: tr("Workout Time"), value: SwimFormat.duration(workout.duration), tint: .yellow)
-                        MetricTile(label: tr("Distance"), value: "\(Int(workout.swimMeters))", unit: "m", tint: .cyan)
-                        MetricTile(label: tr("Avg. Pace"), value: SwimFormat.pace(seconds: workout.duration, meters: workout.swimMeters), unit: "/100m", tint: .cyan)
-                        MetricTile(label: tr("Laps"), value: detail.map { "\($0.laps.count)" } ?? "--", tint: .cyan)
-                        MetricTile(label: tr("Strokes"), value: "\(Int(workout.swimStrokes))", tint: .green)
-                        MetricTile(label: tr("Avg. SWOLF"), value: avgSWOLF.map { "\(Int($0))" } ?? "--", tint: .green)
-                        MetricTile(label: tr("Avg. Heart Rate"), value: workout.avgHR.map { "\(Int($0))" } ?? "--", unit: "bpm", tint: .red)
-                        MetricTile(label: tr("Training Load"), value: "\(Int(workout.trimp(.current)))", tint: .purple)
+                        MetricTile(label: tr("Workout Time"), value: SwimFormat.duration(workout.duration), tint: .pYellow)
+                        MetricTile(label: tr("Distance"), value: "\(Int(workout.swimMeters))", unit: "m", tint: .pCyan)
+                        MetricTile(label: tr("Avg. Pace"), value: SwimFormat.pace(seconds: workout.duration, meters: workout.swimMeters), unit: "/100m", tint: .pCyan)
+                        MetricTile(label: tr("Laps"), value: detail.map { "\($0.laps.count)" } ?? "--", tint: .pCyan)
+                        MetricTile(label: tr("Strokes"), value: "\(Int(workout.swimStrokes))", tint: .pGreen)
+                        MetricTile(label: tr("Avg. SWOLF"), value: avgSWOLF.map { "\(Int($0))" } ?? "--", tint: .pGreen)
+                        MetricTile(label: tr("Avg. Heart Rate"), value: workout.avgHR.map { "\(Int($0))" } ?? "--", unit: "bpm", tint: .pRed)
+                        MetricTile(label: tr("Training Load"), value: "\(Int(workout.trimp(.current)))", tint: .pPurple)
                     }
                 }
                 compareCard
@@ -52,7 +52,7 @@ struct WorkoutDetailView: View {
         let base = PeriodStats(others)
         let n = Double(max(base.count, 1))
         let s = TrainingSettings.current
-        return HealthCard(title: tr("vs. 30-Day Average"), systemImage: "arrow.left.arrow.right.circle", tint: .teal) {
+        return HealthCard(title: tr("vs. 30-Day Average"), systemImage: "arrow.left.arrow.right.circle", tint: .pTeal) {
             if others.isEmpty {
                 Text(tr("Not enough earlier swims to compare.")).foregroundStyle(.secondary)
             } else {
@@ -87,7 +87,7 @@ struct WorkoutDetailView: View {
     }
 
     private func decouplingCard(_ v: Double) -> some View {
-        HealthCard(title: tr("Aerobic Decoupling"), systemImage: "waveform.path.ecg", tint: .indigo,
+        HealthCard(title: tr("Aerobic Decoupling"), systemImage: "waveform.path.ecg", tint: .pIndigo,
                    trailing: tr("1st vs 2nd half")) {
             BigValue(value: String(format: "%.1f", v), unit: "%")
             Text(v < 5 ? tr("Under 5%: your aerobic base held up well.")
@@ -113,9 +113,9 @@ struct WorkoutDetailView: View {
     private var header: some View {
         HStack(spacing: 12) {
             Image(systemName: workout.isOpenWater ? "figure.open.water.swim" : "figure.pool.swim")
-                .font(.largeTitle).foregroundStyle(.cyan)
+                .font(.largeTitle).foregroundStyle(.pCyan)
                 .frame(width: 64, height: 64)
-                .background(Color.cyan.opacity(0.15), in: Circle())
+                .background(Color.pCyan.opacity(0.15), in: Circle())
             VStack(alignment: .leading) {
                 Text(workout.isOpenWater ? tr("Open Water Swim") : tr("Pool Swim")).font(.system(.title2, design: .rounded).weight(.bold))
                 Text("\(workout.startDate.formatted(date: .omitted, time: .shortened)) – \(workout.endDate.formatted(date: .omitted, time: .shortened))")
@@ -131,22 +131,22 @@ struct WorkoutDetailView: View {
 
     private func heartCard(_ d: SwimDetail) -> some View {
         let avg = workout.avgHR ?? d.avgHR
-        return HealthCard(title: tr("Heart Rate"), systemImage: "heart.fill", tint: .red) {
+        return HealthCard(title: tr("Heart Rate"), systemImage: "heart.fill", tint: .pRed) {
             HStack(alignment: .lastTextBaseline) {
-                hrStat(tr("Min"), d.minHR, .blue)
+                hrStat(tr("Min"), d.minHR, .pBlue)
                 Spacer()
                 hrStat(tr("Avg"), avg, .primary)
                 Spacer()
-                hrStat(tr("Max"), d.maxHR, .red)
+                hrStat(tr("Max"), d.maxHR, .pRed)
             }
             HRRangeBar(minHR: d.minHR, maxHR: d.maxHR, current: avg, showsLabels: false)
             Text(tr("Dot shows average heart rate within the session range."))
                 .font(.caption).foregroundStyle(.secondary)
             Chart(d.hrPoints) {
                 AreaMark(x: .value(tr("Time"), $0.date), yStart: .value("Min", d.minHR ?? 0), yEnd: .value("BPM", $0.bpm))
-                    .foregroundStyle(.red.opacity(0.15).gradient)
+                    .foregroundStyle(.pRed.opacity(0.15).gradient)
                 LineMark(x: .value(tr("Time"), $0.date), y: .value("BPM", $0.bpm))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.pRed)
                     .interpolationMethod(.catmullRom)
             }
             .chartYScale(domain: .automatic(includesZero: false))
@@ -155,31 +155,31 @@ struct WorkoutDetailView: View {
     }
 
     private func zoneCard(_ d: SwimDetail) -> some View {
-        HealthCard(title: tr("Heart Rate Zones"), systemImage: "chart.bar.fill", tint: .red,
+        HealthCard(title: tr("Heart Rate Zones"), systemImage: "chart.bar.fill", tint: .pRed,
                    trailing: String(format: tr("Max %d BPM"), Int(maxHR))) {
             ZoneBars(seconds: d.zoneSeconds, maxHR: maxHR)
         }
     }
 
     private func recoveryCard(_ d: SwimDetail) -> some View {
-        HealthCard(title: tr("Recovery"), systemImage: "arrow.down.heart.fill", tint: .pink,
+        HealthCard(title: tr("Recovery"), systemImage: "arrow.down.heart.fill", tint: .pPink,
                    trailing: tr("60 s after each set")) {
             let avg = d.recoveries.reduce(0, +) / Double(d.recoveries.count)
             BigValue(value: "−\(Int(avg))", unit: tr("BPM avg"))
             Chart(Array(d.recoveries.enumerated()), id: \.offset) { i, drop in
                 BarMark(x: .value("Set", "\(i + 1)"), y: .value("Drop", drop))
-                    .foregroundStyle(.pink.gradient).cornerRadius(3)
+                    .foregroundStyle(.pPink.gradient).cornerRadius(3)
             }
             .frame(height: 110)
         }
     }
 
     private func lapsCard(_ d: SwimDetail) -> some View {
-        HealthCard(title: tr("Laps"), systemImage: "arrow.left.arrow.right", tint: .cyan,
+        HealthCard(title: tr("Laps"), systemImage: "arrow.left.arrow.right", tint: .pCyan,
                    trailing: tr("Lower SWOLF is better")) {
             Chart(d.laps) {
                 BarMark(x: .value(tr("Lap"), $0.id), y: .value("SWOLF", $0.swolf))
-                    .foregroundStyle(.cyan.gradient).cornerRadius(3)
+                    .foregroundStyle(.pCyan.gradient).cornerRadius(3)
             }
             .frame(height: 130)
             Grid(alignment: .trailing, verticalSpacing: 6) {
@@ -193,7 +193,7 @@ struct WorkoutDetailView: View {
                         Text("\(lap.id)").foregroundStyle(.secondary)
                         Text(SwimFormat.duration(lap.duration))
                         Text("\(Int(lap.strokes))")
-                        Text("\(Int(lap.swolf))").foregroundStyle(.cyan)
+                        Text("\(Int(lap.swolf))").foregroundStyle(.pCyan)
                     }
                     .font(.callout.monospacedDigit())
                 }

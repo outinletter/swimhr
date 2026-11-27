@@ -10,10 +10,10 @@ enum HRZone: Int, CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .z1: .gray
-        case .z2: .blue
-        case .z3: .green
-        case .z4: .orange
-        case .z5: .red
+        case .z2: .pBlue
+        case .z3: .pGreen
+        case .z4: .pOrange
+        case .z5: .pRed
         }
     }
 

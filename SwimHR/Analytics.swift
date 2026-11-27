@@ -150,10 +150,10 @@ struct LoadStatus {
     var color: Color {
         guard let r = ratio else { return .secondary }
         switch r {
-        case ..<0.8: return .blue
-        case ..<1.3: return .green
-        case ..<1.5: return .orange
-        default: return .red
+        case ..<0.8: return .pBlue
+        case ..<1.3: return .pGreen
+        case ..<1.5: return .pOrange
+        default: return .pRed
         }
     }
 }
@@ -198,7 +198,7 @@ struct ChangeBadge: View {
             let good = lowerIsBetter ? pct < 0 : pct > 0
             Label(String(format: "%.0f%%", abs(pct)), systemImage: pct >= 0 ? "arrow.up.right" : "arrow.down.right")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(abs(pct) < 0.5 ? Color.secondary : (good ? Color.green : Color.orange))
+                .foregroundStyle(abs(pct) < 0.5 ? Color.secondary : (good ? Color.pGreen : Color.pOrange))
         }
     }
 }

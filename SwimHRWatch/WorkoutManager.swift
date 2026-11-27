@@ -23,12 +23,32 @@ final class WorkoutManager: NSObject, ObservableObject {
     @Published var laps = 0
     @Published var lastLapDuration: TimeInterval?
     @Published var workout: HKWorkout?
+    @Published var segments = 0
+    private var segmentStart: Date?
 
     private var lastLapDate: Date?
 
-    var startDate: Date? { builder?.startDate }
+    /// Screenshot demo mode, enabled only by the UI test launch argument.
+    static let isDemo = ProcessInfo.processInfo.arguments.contains("-SwimHRDemo")
+    private var demoStart: Date?
+
+    var startDate: Date? { builder?.startDate ?? demoStart }
+
+    /// Active time excluding pauses.
+    func elapsed(at date: Date) -> TimeInterval {
+        if let builder { return builder.elapsedTime(at: date) }
+        return demoStart.map { date.timeIntervalSince($0) } ?? 0
+    }
+
+    func startDemo() {
+        demoStart = Date().addingTimeInterval(-(28 * 60 + 42))
+        heartRate = 148; minHR = 104; maxHR = 171
+        distance = 1250; strokes = 512; energy = 318; laps = 50
+        isRunning = true; isActive = true
+    }
 
     func requestAuthorization() async {
+        if Self.isDemo { startDemo(); return }
         let read: Set<HKObjectType> = [
             HKQuantityType(.heartRate), HKQuantityType(.distanceSwimming),
             HKQuantityType(.swimmingStrokeCount), HKQuantityType(.activeEnergyBurned),
@@ -56,13 +76,14 @@ final class WorkoutManager: NSObject, ObservableObject {
             self.builder = builder
             let now = Date()
             lastLapDate = now
+            segmentStart = now
             session.startActivity(with: now)
             Task {
                 try? await builder.beginCollection(at: now)
             }
             isActive = true
             isRunning = true
-            WKInterfaceDevice.current().enableWaterLock()
+            lockWater()
         } catch {
             isActive = false
         }
@@ -70,7 +91,30 @@ final class WorkoutManager: NSObject, ObservableObject {
 
     func togglePause() {
         guard let session else { return }
-        isRunning ? session.pause() : session.resume()
+        if isRunning {
+            session.pause()
+        } else {
+            session.resume()
+            lockWater()
+        }
+    }
+
+    /// Turns on Water Lock. The system unlocks it when the user turns the Digital Crown.
+    func lockWater() {
+        guard !Self.isDemo else { return }
+        WKInterfaceDevice.current().enableWaterLock()
+    }
+
+    /// Marks a split (segment) from the previous split to now, like the Workout app.
+    func markSegment() {
+        let now = Date()
+        let start = segmentStart ?? startDate ?? now
+        segmentStart = now
+        segments += 1
+        WKInterfaceDevice.current().play(.notification)
+        guard let builder, now > start else { return }
+        let event = HKWorkoutEvent(type: .segment, dateInterval: DateInterval(start: start, end: now), metadata: nil)
+        builder.addWorkoutEvents([event]) { _, _ in }
     }
 
     func end() {
@@ -80,7 +124,7 @@ final class WorkoutManager: NSObject, ObservableObject {
     private func resetMetrics() {
         heartRate = nil; minHR = nil; maxHR = nil
         distance = 0; strokes = 0; energy = 0; laps = 0
-        lastLapDuration = nil; workout = nil
+        lastLapDuration = nil; workout = nil; segments = 0
     }
 
     fileprivate func handle(_ stats: HKStatistics) {

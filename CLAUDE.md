@@ -17,8 +17,11 @@ SwimHR.entitlements, SwimHRWatch.entitlements, SwimHRWatch-Info.plist(workout-pr
 ## 규칙
 - 오프라인 전용. 외부 API·서버·광고·분석 SDK 없음.
 - 물속 심박 노이즈는 SwimFormat.plausibleHR 범위로 거른다.
-- 번들 ID: com.addvalute.swimhr, Watch는 com.addvalute.swimhr.watchkitapp. 팀 A7QB8PT33N.
+- 번들 ID: com.addvalue.swimhr, Watch는 com.addvalue.swimhr.watchkitapp. 팀 A7QB8PT33N.
 
 ## 명령어
 - 스킴: SwimHR (Watch 타깃 SwimHRWatch가 의존성으로 함께 빌드·임베드됨)
 - 빌드: `xcodebuild -project SwimHR.xcodeproj -scheme SwimHR -destination 'generic/platform=iOS' -quiet CODE_SIGNING_ALLOWED=NO build`
+
+## App Store
+- ASC 앱 6840049935 (기본 언어 한국어), 카테고리 건강 및 피트니스 / 스포츠, 연령 4+, 저작권 "2026 BS Jeon", 앱 프라이버시: 수집 없음

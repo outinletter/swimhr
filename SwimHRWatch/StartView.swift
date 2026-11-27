@@ -18,7 +18,7 @@ struct StartView: View {
                 Label("Start", systemImage: "figure.pool.swim")
                     .frame(maxWidth: .infinity)
             }
-            .tint(.cyan)
+            .tint(.pCyan)
             .buttonStyle(.borderedProminent)
         }
         .navigationTitle("SwimHR")

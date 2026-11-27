@@ -2,13 +2,20 @@ import SwiftUI
 
 struct SessionView: View {
     @EnvironmentObject var workout: WorkoutManager
-    @State private var page = 1
+    private static let demoPage = Int(UserDefaults.standard.string(forKey: "SwimHRDemoPage") ?? "") ?? 1
+    @State private var page = demoPage == 0 ? 0 : 1
+    @State private var metricsPage = demoPage == 2 ? 1 : 0
 
     var body: some View {
+        // Standard workout layout: swipe right for controls, turn the crown for more metrics.
         TabView(selection: $page) {
-            ControlsView().tag(0)
-            MetricsView().tag(1)
-            HeartRangeView().tag(2)
+            ControlsView(onAction: { withAnimation { page = 1 } }).tag(0)
+            TabView(selection: $metricsPage) {
+                MetricsView().tag(0)
+                HeartRangeView().tag(1)
+            }
+            .tabViewStyle(.verticalPage)
+            .tag(1)
         }
         .tabViewStyle(.page(indexDisplayMode: .automatic))
     }
@@ -19,11 +26,14 @@ struct MetricsView: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
-            let elapsed = workout.startDate.map { ctx.date.timeIntervalSince($0) } ?? 0
+            let elapsed = workout.elapsed(at: ctx.date)
             VStack(alignment: .leading, spacing: 2) {
+                if !workout.isRunning {
+                    Text("Paused").font(.caption.bold()).foregroundStyle(.pYellow)
+                }
                 Text(SwimFormat.duration(elapsed))
                     .font(.system(.title, design: .rounded).monospacedDigit())
-                    .foregroundStyle(.yellow)
+                    .foregroundStyle(.pYellow)
                 Text("\(Int(workout.distance)) m")
                     .font(.system(.title2, design: .rounded).monospacedDigit())
                 HStack {
@@ -33,7 +43,7 @@ struct MetricsView: View {
                 }
                 .font(.footnote.monospacedDigit())
                 HStack {
-                    Image(systemName: "heart.fill").foregroundStyle(.red)
+                    Image(systemName: "heart.fill").foregroundStyle(.pRed)
                     Text(workout.heartRate.map { "\(Int($0))" } ?? "--")
                     Spacer()
                     Text("\(Int(workout.energy)) kcal")
@@ -52,16 +62,16 @@ struct HeartRangeView: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Image(systemName: "heart.fill").foregroundStyle(.red)
+                Image(systemName: "heart.fill").foregroundStyle(.pRed)
                 Text(workout.heartRate.map { "\(Int($0))" } ?? "--")
                     .font(.system(size: 44, weight: .semibold, design: .rounded).monospacedDigit())
                 Text("bpm").font(.caption).foregroundStyle(.secondary)
             }
             HRRangeBar(minHR: workout.minHR, maxHR: workout.maxHR, current: workout.heartRate)
             HStack {
-                Text("MIN").foregroundStyle(.blue)
+                Text("MIN").foregroundStyle(.pBlue)
                 Spacer()
-                Text("MAX").foregroundStyle(.red)
+                Text("MAX").foregroundStyle(.pRed)
             }
             .font(.caption2.bold())
         }
@@ -71,21 +81,36 @@ struct HeartRangeView: View {
 
 struct ControlsView: View {
     @EnvironmentObject var workout: WorkoutManager
+    var onAction: () -> Void = {}
 
     var body: some View {
-        HStack(spacing: 12) {
-            VStack {
-                Button { workout.end() } label: { Image(systemName: "xmark") }
-                    .tint(.red).font(.title2)
-                Text("End")
+        Grid(horizontalSpacing: 10, verticalSpacing: 8) {
+            GridRow {
+                control("Water Lock", "drop.fill", .pCyan) { workout.lockWater() }
+                control("Split", "flag.fill", .pGreen) { workout.markSegment() }
             }
-            VStack {
-                Button { workout.togglePause() } label: {
-                    Image(systemName: workout.isRunning ? "pause" : "play")
-                }
-                .tint(.yellow).font(.title2)
-                Text(workout.isRunning ? "Pause" : "Resume")
+            GridRow {
+                control("End", "xmark", .pRed) { workout.end() }
+                control(workout.isRunning ? "Pause" : "Resume",
+                        workout.isRunning ? "pause.fill" : "arrow.clockwise", .pYellow) { workout.togglePause() }
             }
+        }
+        .padding(.horizontal, 4)
+    }
+
+    private func control(_ title: String, _ icon: String, _ tint: Color, action: @escaping () -> Void) -> some View {
+        VStack(spacing: 4) {
+            Button {
+                action()
+                if title != "End" { onAction() }
+            } label: {
+                Image(systemName: icon).font(.title3.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .tint(tint)
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.roundedRectangle(radius: 14))
+            Text(title).font(.caption2)
         }
     }
 }

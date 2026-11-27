@@ -4,7 +4,7 @@ import SwiftUI
 struct HealthCard<Content: View>: View {
     let title: String
     let systemImage: String
-    var tint: Color = .cyan
+    var tint: Color = .pCyan
     var trailing: String?
     @ViewBuilder var content: Content
 
