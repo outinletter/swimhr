@@ -28,6 +28,8 @@ struct WorkoutListView: View {
                     .cardRow()
                     periodNavigator.cardRow()
                     summaryCard.cardRow()
+                }
+                Section {
                     NavigationLink {
                         AnalysisView(periodLabel: period.label(for: interval), current: current,
                                      previous: workouts(in: previousInterval))
@@ -51,6 +53,13 @@ struct WorkoutListView: View {
                                     Label(tr("Delete"), systemImage: "trash")
                                 }
                             }
+                            // On the row, so the confirmation points at the swim being deleted.
+                            .confirmationDialog(tr("Delete this swim from Health?"),
+                                                isPresented: Binding(get: { pendingDelete?.uuid == w.uuid },
+                                                                     set: { if !$0 { pendingDelete = nil } }),
+                                                titleVisibility: .visible) {
+                                Button(tr("Delete"), role: .destructive) { Task { await store.delete(w) } }
+                            }
                     }
                 } header: {
                     Text(tr("Swims")).font(.title3.bold()).foregroundStyle(.primary).textCase(nil)
@@ -64,11 +73,6 @@ struct WorkoutListView: View {
                     .accessibilityLabel(tr("Settings"))
             }
             .sheet(isPresented: $showSettings) { SettingsView() }
-            .confirmationDialog(tr("Delete this swim from Health?"), isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }), titleVisibility: .visible) {
-                Button(tr("Delete"), role: .destructive) {
-                    if let w = pendingDelete { Task { await store.delete(w) } }
-                }
-            }
             .alert(tr("Couldn't complete the action"), isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: {
