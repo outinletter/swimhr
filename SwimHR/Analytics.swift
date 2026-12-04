@@ -191,14 +191,18 @@ struct ChangeBadge: View {
     let current: Double?
     let previous: Double?
     var lowerIsBetter = false
+    var neutral = false
 
     var body: some View {
         if let c = current, let p = previous, p > 0 {
             let pct = (c - p) / p * 100
             let good = lowerIsBetter ? pct < 0 : pct > 0
-            Label(String(format: "%.0f%%", abs(pct)), systemImage: pct >= 0 ? "arrow.up.right" : "arrow.down.right")
+            HStack(spacing: 2) {
+                Image(systemName: pct >= 0 ? "arrow.up" : "arrow.down")
+                Text(String(format: "%.0f%%", abs(pct)))
+            }
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(abs(pct) < 0.5 ? Color.secondary : (good ? Color.pGreen : Color.pOrange))
+                .foregroundStyle(neutral || abs(pct) < 0.5 ? Color.secondary : (good ? Color.pGreen : Color.pOrange))
         }
     }
 }

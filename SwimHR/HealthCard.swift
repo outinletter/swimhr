@@ -62,6 +62,8 @@ struct MetricTile: View {
                     Text(unit).font(.footnote.weight(.semibold)).foregroundStyle(tint.opacity(0.8))
                 }
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

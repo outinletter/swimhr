@@ -9,8 +9,6 @@ struct WorkoutListView: View {
     @State private var period: StatPeriod = .week
     @State private var anchor = Date.now
 
-    private let grid = [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())]
-
     private var interval: DateInterval { period.interval(for: anchor) }
     private var previousInterval: DateInterval { period.interval(for: period.shift(anchor, by: -1)) }
     private var current: [HKWorkout] { workouts(in: interval) }
@@ -30,21 +28,10 @@ struct WorkoutListView: View {
                     .cardRow()
                     periodNavigator.cardRow()
                     summaryCard.cardRow()
-                    if let bucket = period.bucket {
-                        HealthCard(title: tr("Distance"), systemImage: "figure.pool.swim") {
-                            Chart(buckets(bucket), id: \.date) {
-                                BarMark(x: .value(tr("Day"), $0.date, unit: bucket),
-                                        y: .value(tr("Distance"), $0.meters))
-                                    .foregroundStyle(.pCyan.gradient)
-                                    .cornerRadius(3)
-                            }
-                            .frame(height: 150)
-                        }
-                        .cardRow()
-                    }
-                    NavigationLink { AnalysisView() } label: { analysisLink }
-                        .buttonStyle(.plain)
-                        .cardRow()
+                    NavigationLink {
+                        AnalysisView(periodLabel: period.label(for: interval), current: current,
+                                     previous: workouts(in: previousInterval))
+                    } label: { analysisLink }
                 }
                 Section {
                     if current.isEmpty {
@@ -113,39 +100,41 @@ struct WorkoutListView: View {
         let prev = PeriodStats(workouts(in: previousInterval))
         return HealthCard(title: tr("Summary"), systemImage: "chart.bar.xaxis",
                           trailing: String(format: tr("%d swims"), cur.count)) {
-            LazyVGrid(columns: grid, alignment: .leading, spacing: 14) {
-                CompareTile(label: tr("Distance"), value: "\(Int(cur.meters))", unit: "m", tint: .pCyan,
-                            current: cur.meters, previous: prev.meters)
-                CompareTile(label: tr("Time"), value: SwimFormat.duration(cur.duration), tint: .pYellow,
-                            current: cur.duration, previous: prev.duration)
-                CompareTile(label: tr("Pace"), value: cur.pace.map { SwimFormat.duration($0) } ?? "--", unit: "/100m",
-                            current: cur.pace, previous: prev.pace, lowerIsBetter: true)
-                CompareTile(label: tr("Avg. Heart Rate"), value: cur.avgHR.map { "\(Int($0))" } ?? "--", unit: "bpm", tint: .pRed,
-                            current: cur.avgHR, previous: prev.avgHR, lowerIsBetter: true)
-                CompareTile(label: tr("Active Energy"), value: "\(Int(cur.energy))", unit: "kcal", tint: .pPink,
-                            current: cur.energy, previous: prev.energy)
-                CompareTile(label: tr("Training Load"), value: "\(Int(cur.trimp))", tint: .pPurple,
-                            current: cur.trimp, previous: prev.trimp)
+            VStack(alignment: .leading, spacing: 2) {
+                BigValue(value: Int(cur.meters).formatted(), unit: "m",
+                         font: .system(.largeTitle, design: .rounded).weight(.bold))
+                if prev.meters > 0 {
+                    HStack(spacing: 6) {
+                        ChangeBadge(current: cur.meters, previous: prev.meters, neutral: true)
+                        Text(tr("Compared with the previous period"))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
             }
-            Text(tr("Compared with the previous period"))
-                .font(.caption).foregroundStyle(.secondary)
+            .accessibilityElement(children: .combine)
+            if let bucket = period.bucket {
+                Chart(buckets(bucket), id: \.date) {
+                    BarMark(x: .value(tr("Day"), $0.date, unit: bucket),
+                            y: .value(tr("Distance"), $0.meters))
+                        .foregroundStyle(.pCyan.gradient)
+                        .cornerRadius(3)
+                }
+                .chartYAxis { AxisMarks(values: .automatic(desiredCount: 2)) }
+                .frame(height: 100)
+            }
+            Divider()
+            HStack(alignment: .top) {
+                MetricTile(label: tr("Time"), value: SwimFormat.duration(cur.duration))
+                MetricTile(label: tr("Pace"), value: cur.pace.map { SwimFormat.duration($0) } ?? "--", unit: "/100m")
+                MetricTile(label: tr("Avg. Heart Rate"), value: cur.avgHR.map { "\(Int($0))" } ?? "--", unit: "bpm", tint: .pRed)
+            }
         }
     }
 
     private var analysisLink: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "brain.head.profile")
-                .font(.title2).foregroundStyle(.pPurple)
-                .frame(width: 44, height: 44)
-                .background(Color.pPurple.opacity(0.15), in: Circle())
-            VStack(alignment: .leading) {
-                Text(tr("Analysis")).font(.headline)
-                Text(tr("Training load, CSS, trends and personal bests"))
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
-            Spacer()
-        }
-        .padding(.vertical, 4)
+        Label(tr("Analysis"), systemImage: "chart.line.uptrend.xyaxis")
+            .font(.headline)
+            .frame(minHeight: 32)
     }
 
     private func buckets(_ b: Calendar.Component) -> [(date: Date, meters: Double)] {

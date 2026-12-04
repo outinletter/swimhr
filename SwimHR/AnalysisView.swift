@@ -6,12 +6,16 @@ struct AnalysisView: View {
     @EnvironmentObject var store: SwimStore
     @AppStorage("css400") private var css400 = ""
     @AppStorage("css200") private var css200 = ""
+    let periodLabel: String
+    let current: [HKWorkout]
+    let previous: [HKWorkout]
 
     var body: some View {
         let load = LoadStatus(workouts: store.workouts)
         let weeks = weeklySeries(store.workouts, weeks: 12)
         ScrollView {
             VStack(spacing: 12) {
+                periodCard
                 loadCard(load, weeks)
                 cssCard
                 trendCard(weeks)
@@ -24,6 +28,21 @@ struct AnalysisView: View {
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(tr("Analysis"))
+    }
+
+    private var periodCard: some View {
+        let cur = PeriodStats(current)
+        let prev = PeriodStats(previous)
+        return HealthCard(title: periodLabel, systemImage: "calendar") {
+            HStack(alignment: .top) {
+                CompareTile(label: tr("Active Energy"), value: "\(Int(cur.energy))", unit: "kcal",
+                            current: cur.energy, previous: prev.energy)
+                CompareTile(label: tr("Training Load"), value: "\(Int(cur.trimp))",
+                            current: cur.trimp, previous: prev.trimp)
+            }
+            Text(tr("Compared with the previous period"))
+                .font(.caption).foregroundStyle(.secondary)
+        }
     }
 
     private func loadCard(_ load: LoadStatus, _ weeks: [(start: Date, stats: PeriodStats)]) -> some View {
