@@ -44,21 +44,16 @@ struct WorkoutListView: View {
                     ForEach(current, id: \.uuid) { w in
                         NavigationLink { WorkoutDetailView(workout: w) } label: { WorkoutRow(workout: w) }
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                Button(role: .destructive) { pendingDelete = w } label: {
+                                // No destructive role: it would animate the row away before confirmation.
+                                Button { pendingDelete = w } label: {
                                     Label(tr("Delete"), systemImage: "trash")
                                 }
+                                .tint(.red)
                             }
                             .contextMenu {
                                 Button(role: .destructive) { pendingDelete = w } label: {
                                     Label(tr("Delete"), systemImage: "trash")
                                 }
-                            }
-                            // On the row, so the confirmation points at the swim being deleted.
-                            .confirmationDialog(tr("Delete this swim from Health?"),
-                                                isPresented: Binding(get: { pendingDelete?.uuid == w.uuid },
-                                                                     set: { if !$0 { pendingDelete = nil } }),
-                                                titleVisibility: .visible) {
-                                Button(tr("Delete"), role: .destructive) { Task { await store.delete(w) } }
                             }
                     }
                 } header: {
@@ -73,6 +68,14 @@ struct WorkoutListView: View {
                     .accessibilityLabel(tr("Settings"))
             }
             .sheet(isPresented: $showSettings) { SettingsView() }
+            .alert(tr("Delete this swim from Health?"),
+                   isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+                   presenting: pendingDelete) { w in
+                Button(tr("Delete"), role: .destructive) { Task { await store.delete(w) } }
+                Button(tr("Cancel"), role: .cancel) {}
+            } message: { w in
+                Text(verbatim: "\(w.startDate.formatted(.dateTime.month().day().hour().minute().locale(AppLanguage.current.locale))) · \(Int(w.swimMeters)) m")
+            }
             .alert(tr("Couldn't complete the action"), isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: {
