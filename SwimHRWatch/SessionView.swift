@@ -29,7 +29,7 @@ struct MetricsView: View {
             let elapsed = workout.elapsed(at: ctx.date)
             VStack(alignment: .leading, spacing: 2) {
                 if !workout.isRunning {
-                    Text("Paused").font(.caption.bold()).foregroundStyle(.pYellow)
+                    Label("Paused", systemImage: "pause.fill").font(.caption.bold()).foregroundStyle(.pYellow)
                 }
                 Text(SwimFormat.duration(elapsed))
                     .font(.system(.title, design: .rounded).monospacedDigit())
@@ -90,7 +90,7 @@ struct ControlsView: View {
                 control("Split", "flag.fill", .pGreen) { workout.markSegment() }
             }
             GridRow {
-                control("End", "xmark", .pRed) { workout.end() }
+                control("End", "xmark", .pRed, returns: false) { workout.end() }
                 control(workout.isRunning ? "Pause" : "Resume",
                         workout.isRunning ? "pause.fill" : "arrow.clockwise", .pYellow) { workout.togglePause() }
             }
@@ -98,19 +98,21 @@ struct ControlsView: View {
         .padding(.horizontal, 4)
     }
 
-    private func control(_ title: String, _ icon: String, _ tint: Color, action: @escaping () -> Void) -> some View {
+    private func control(_ title: LocalizedStringKey, _ icon: String, _ tint: Color,
+                         returns: Bool = true, action: @escaping () -> Void) -> some View {
         VStack(spacing: 4) {
             Button {
                 action()
-                if title != "End" { onAction() }
+                if returns { onAction() }
             } label: {
                 Image(systemName: icon).font(.title3.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
+            .accessibilityLabel(Text(title))
             .tint(tint)
             .buttonStyle(.bordered)
             .buttonBorderShape(.roundedRectangle(radius: 14))
-            Text(title).font(.caption2)
+            Text(title).font(.caption2).lineLimit(1).minimumScaleFactor(0.7).accessibilityHidden(true)
         }
     }
 }

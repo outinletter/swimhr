@@ -15,13 +15,17 @@ struct SummaryView: View {
                 row("Energy", "\(Int(workout.energy)) kcal")
                 Text("Heart rate range").font(.caption).foregroundStyle(.secondary)
                 HRRangeBar(minHR: workout.minHR, maxHR: workout.maxHR, current: nil)
-                Button("Done") { dismiss() }
             }
         }
         .navigationTitle("Summary")
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done") { dismiss() }
+            }
+        }
     }
 
-    private func row(_ title: String, _ value: String) -> some View {
+    private func row(_ title: LocalizedStringKey, _ value: String) -> some View {
         HStack {
             Text(title).foregroundStyle(.secondary)
             Spacer()
