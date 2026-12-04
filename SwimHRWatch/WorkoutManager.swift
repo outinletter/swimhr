@@ -18,7 +18,32 @@ final class WorkoutManager: NSObject, ObservableObject {
     private var startTask: Task<Void, Never>?
     @Published var showingSummary = false
     @Published var poolLength: Double = 25
-    @Published var isOpenWater = false
+
+    struct Lap: Identifiable {
+        let id: Int
+        let duration: TimeInterval
+        let style: HKSwimmingStrokeStyle?
+    }
+
+    @Published var lapList: [Lap] = []
+    @Published var averageHR: Double?
+    @Published var zoneSeconds: [HRZone: TimeInterval] = [:]
+    private var lastZoneSample: (date: Date, zone: HRZone)?
+
+    var maxHRSetting: Double {
+        let value = UserDefaults.standard.double(forKey: "maxHR")
+        return value > 0 ? value : 190
+    }
+    var averageLapTime: TimeInterval? {
+        lapList.isEmpty ? nil : lapList.map(\.duration).reduce(0, +) / Double(lapList.count)
+    }
+    var bestLapTime: TimeInterval? { lapList.map(\.duration).min() }
+    var strokesPerLap: Double? { laps > 0 && strokes > 0 ? strokes / Double(laps) : nil }
+    /// Average SWOLF: seconds plus strokes for one length.
+    var averageSWOLF: Double? {
+        guard let time = averageLapTime, let count = strokesPerLap else { return nil }
+        return time + count
+    }
 
     @Published var heartRate: Double?
     @Published var minHR: Double?
@@ -51,6 +76,9 @@ final class WorkoutManager: NSObject, ObservableObject {
         heartRate = 148; minHR = 104; maxHR = 171
         distance = 1250; strokes = 512; energy = 318; laps = 50
         isRunning = true; phase = .active
+        averageHR = 139
+        zoneSeconds = [.z1: 240, .z2: 420, .z3: 600, .z4: 380, .z5: 82]
+        lapList = (1...50).map { Lap(id: $0, duration: 28 + Double($0 % 5), style: .freestyle) }
     }
 
     func requestAuthorization() async {
@@ -90,11 +118,9 @@ final class WorkoutManager: NSObject, ObservableObject {
         resetMetrics()
         let config = HKWorkoutConfiguration()
         config.activityType = .swimming
-        config.swimmingLocationType = isOpenWater ? .openWater : .pool
-        if !isOpenWater {
-            config.lapLength = HKQuantity(unit: .meter(), doubleValue: poolLength)
-        }
-        config.locationType = isOpenWater ? .outdoor : .indoor
+        config.swimmingLocationType = .pool
+        config.lapLength = HKQuantity(unit: .meter(), doubleValue: poolLength)
+        config.locationType = .indoor
         do {
             let session = try HKWorkoutSession(healthStore: healthStore, configuration: config)
             attach(session, configuration: config)
@@ -112,7 +138,7 @@ final class WorkoutManager: NSObject, ObservableObject {
             isRunning = true
             phase = .active
             WKInterfaceDevice.current().play(.start)
-            lockWater()
+            lockWhenRunning()
         } catch is CancellationError {
             return
         } catch {
@@ -134,7 +160,6 @@ final class WorkoutManager: NSObject, ObservableObject {
         guard phase == .idle,
               let session = try? await healthStore.recoverActiveWorkoutSession() else { return }
         let config = session.workoutConfiguration
-        isOpenWater = config.swimmingLocationType == .openWater
         attach(session, configuration: config)
         segmentStart = builder?.startDate
         isRunning = session.state == .running
@@ -161,6 +186,10 @@ final class WorkoutManager: NSObject, ObservableObject {
     fileprivate func stateChanged(_ changed: HKWorkoutSession, to state: HKWorkoutSessionState, date: Date) async {
         guard changed === session else { return }
         isRunning = state == .running
+        if state != .running { lastZoneSample = nil }
+        // Also covers resume. At start, phase is not yet active if this arrives early.
+        if state == .running, phase == .active { lockWhenRunning() }
+        if state == .paused { WKInterfaceDevice.current().play(.stop) }
         guard state == .ended, let builder else { return }
         phase = .saving
         do {
@@ -176,20 +205,39 @@ final class WorkoutManager: NSObject, ObservableObject {
         phase = .idle
     }
 
+    /// Decides from the session's real state, and reports it if HealthKit ignores the request.
     func togglePause() {
+        if Self.isDemo { isRunning.toggle(); return }
         guard let session else { return }
-        if isRunning {
-            session.pause()
-        } else {
-            session.resume()
-            lockWater()
+        let before = session.state
+        if before == .paused { session.resume() } else { session.pause() }
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            guard session === self.session, phase == .active, session.state == before else { return }
+            errorMessage = "Pause or resume did not respond (state \(before.rawValue))."
         }
     }
 
-    /// Turns on Water Lock. The system unlocks it when the user turns the Digital Crown.
+    /// Turns on Water Lock. The system unlocks it when the user holds the Digital Crown.
     func lockWater() {
         guard !Self.isDemo else { return }
-        WKInterfaceDevice.current().enableWaterLock()
+        let device = WKInterfaceDevice.current()
+        device.enableWaterLock()
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            guard phase == .active, !device.isWaterLockEnabled else { return }
+            let state = session?.state.rawValue ?? 0
+            errorMessage = "Water Lock did not turn on (state \(state))."
+        }
+    }
+
+    /// Water Lock needs a running session, so lock only once HealthKit reports it.
+    private func lockWhenRunning() {
+        Task {
+            // Let the session screen appear first.
+            try? await Task.sleep(for: .milliseconds(500))
+            if phase == .active, isRunning { lockWater() }
+        }
     }
 
     /// Marks a split (segment) from the previous split to now, like the Workout app.
@@ -215,6 +263,7 @@ final class WorkoutManager: NSObject, ObservableObject {
         heartRate = nil; minHR = nil; maxHR = nil
         distance = 0; strokes = 0; energy = 0; laps = 0
         lastLapDuration = nil; workout = nil; segments = 0; lastLapDate = nil
+        lapList = []; averageHR = nil; zoneSeconds = [:]; lastZoneSample = nil
     }
 
     fileprivate func handle(_ stats: HKStatistics) {
@@ -224,6 +273,8 @@ final class WorkoutManager: NSObject, ObservableObject {
             guard let hr = stats.mostRecentQuantity()?.doubleValue(for: unit),
                   SwimFormat.plausibleHR.contains(hr) else { return }
             heartRate = hr
+            averageHR = stats.averageQuantity()?.doubleValue(for: unit)
+            addZoneTime(hr, at: stats.mostRecentQuantityDateInterval()?.end ?? Date())
             minHR = Swift.min(minHR ?? hr, hr)
             maxHR = Swift.max(maxHR ?? hr, hr)
         case HKQuantityType(.distanceSwimming):
@@ -236,10 +287,23 @@ final class WorkoutManager: NSObject, ObservableObject {
         }
     }
 
+    /// Each sample holds until the next one; gaps are capped at 60 s and pauses are skipped.
+    private func addZoneTime(_ hr: Double, at date: Date) {
+        if let last = lastZoneSample, isRunning, date > last.date {
+            zoneSeconds[last.zone, default: 0] += min(date.timeIntervalSince(last.date), 60)
+        }
+        lastZoneSample = isRunning ? HRZone.zone(for: hr, maxHR: maxHRSetting).map { (date, $0) } : nil
+    }
+
     fileprivate func handleEvents(_ events: [HKWorkoutEvent]) {
         let lapEvents = events.filter { $0.type == .lap }
         guard lapEvents.count != laps else { return }
         laps = lapEvents.count
+        lapList = lapEvents.enumerated().map { index, event in
+            let raw = event.metadata?[HKMetadataKeySwimmingStrokeStyle] as? NSNumber
+            return Lap(id: index + 1, duration: event.dateInterval.duration,
+                       style: raw.flatMap { HKSwimmingStrokeStyle(rawValue: $0.intValue) })
+        }
         if let last = lapEvents.last {
             lastLapDuration = last.dateInterval.duration > 0 ? last.dateInterval.duration : nil
             lastLapDate = last.dateInterval.end

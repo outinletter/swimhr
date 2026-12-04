@@ -13,8 +13,16 @@ struct SummaryView: View {
                 row("Pace", SwimFormat.pace(seconds: workout.workout?.duration ?? 0, meters: workout.distance) + "/100m")
                 row("Strokes", "\(Int(workout.strokes))")
                 row("Energy", "\(Int(workout.energy)) kcal")
+                row("Average HR", workout.averageHR.map { "\(Int($0)) bpm" } ?? "--")
                 Text("Heart rate range").font(.caption).foregroundStyle(.secondary)
                 HRRangeBar(minHR: workout.minHR, maxHR: workout.maxHR, current: nil)
+                Text("Heart rate zones").font(.caption).foregroundStyle(.secondary)
+                ZoneStats()
+                Text("Lap analysis").font(.caption).foregroundStyle(.secondary)
+                LapStats()
+                if !workout.lapList.isEmpty {
+                    NavigationLink("Laps") { LapListView() }
+                }
             }
         }
         .navigationTitle("Summary")

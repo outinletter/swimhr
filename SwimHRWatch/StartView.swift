@@ -1,60 +1,38 @@
 import SwiftUI
 
-/// Workout-app style start screen: one large card per swim type.
+/// Choose the pool length and start, like the Workout app's pool swim.
 struct StartView: View {
     @EnvironmentObject var workout: WorkoutManager
+    @AppStorage("maxHR") private var maxHR = 190.0
 
     var body: some View {
         List {
-            NavigationLink {
-                PoolLengthView()
-            } label: {
-                card("Pool Swim", "figure.pool.swim")
+            Section {
+                Button {
+                    workout.start()
+                } label: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Image(systemName: "figure.pool.swim").font(.largeTitle).foregroundStyle(.pCyan)
+                        Text("Pool Swim").font(.headline)
+                        Label("Start", systemImage: "play.fill").font(.footnote).foregroundStyle(.pCyan)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
+                    .padding(.vertical, 8)
+                }
             }
-            Button {
-                workout.isOpenWater = true
-                workout.start()
-            } label: {
-                card("Open Water Swim", "figure.open.water.swim")
-            }
-        }
-        .listStyle(.carousel)
-        .navigationTitle("SwimHR")
-        .task { await workout.requestAuthorization() }
-    }
-
-    private func card(_ title: LocalizedStringKey, _ icon: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: icon).font(.largeTitle).foregroundStyle(.pCyan)
-            Text(title).font(.headline)
-        }
-        .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
-        .padding(.vertical, 8)
-    }
-}
-
-struct PoolLengthView: View {
-    @EnvironmentObject var workout: WorkoutManager
-
-    var body: some View {
-        List {
             Picker("Pool Length", selection: $workout.poolLength) {
                 Text(verbatim: "25 m").tag(25.0)
                 Text(verbatim: "50 m").tag(50.0)
                 Text(verbatim: "25 yd").tag(22.86)
             }
-            .pickerStyle(.inline)
-            Button {
-                workout.isOpenWater = false
-                workout.start()
-            } label: {
-                Label("Start", systemImage: "play.fill").frame(maxWidth: .infinity)
+            Picker("Max Heart Rate", selection: $maxHR) {
+                ForEach(Array(stride(from: 150.0, through: 220.0, by: 1)), id: \.self) {
+                    Text(verbatim: "\(Int($0))").tag($0)
+                }
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.pCyan)
-            .listRowBackground(Color.clear)
         }
-        .navigationTitle("Pool Swim")
+        .navigationTitle("SwimHR")
+        .task { await workout.requestAuthorization() }
     }
 }
 

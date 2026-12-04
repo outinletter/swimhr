@@ -13,11 +13,21 @@ struct SessionView: View {
             TabView(selection: $metricsPage) {
                 MetricsView().tag(0)
                 HeartRangeView().tag(1)
+                page(title: "Lap analysis") { LapStats() }.tag(2)
+                page(title: "Heart rate zones") { ZoneStats() }.tag(3)
             }
             .tabViewStyle(.verticalPage)
             .tag(1)
         }
         .tabViewStyle(.page(indexDisplayMode: .automatic))
+    }
+
+    private func page(title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.caption.bold()).foregroundStyle(.pCyan)
+            content()
+        }
+        .padding(.horizontal, 6)
     }
 }
 
@@ -30,6 +40,10 @@ struct MetricsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 if !workout.isRunning {
                     Label("Paused", systemImage: "pause.fill").font(.caption.bold()).foregroundStyle(.pYellow)
+                }
+                if workout.segments > 0, workout.isRunning {
+                    Label("Split \(workout.segments)", systemImage: "flag.fill")
+                        .font(.caption.bold()).foregroundStyle(.pGreen)
                 }
                 Text(SwimFormat.duration(elapsed))
                     .font(.system(.title, design: .rounded).monospacedDigit())
