@@ -18,7 +18,7 @@ struct HealthCard<Content: View>: View {
                     .minimumScaleFactor(0.8)
                 Spacer()
                 if let trailing {
-                    Text(trailing).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                    Text(trailing).font(.footnote).foregroundStyle(.textSub).lineLimit(1)
                 }
             }
             content
@@ -39,7 +39,7 @@ struct BigValue: View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
             Text(value).font(font).monospacedDigit()
             if !unit.isEmpty {
-                Text(unit).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                Text(unit).font(.subheadline.weight(.semibold)).foregroundStyle(.textSub)
             }
         }
     }
@@ -54,7 +54,7 @@ struct MetricTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.footnote).foregroundStyle(.secondary)
+            Text(label).font(.footnote).foregroundStyle(.textSub)
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(value).font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit()
                     .foregroundStyle(tint)

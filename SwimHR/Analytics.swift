@@ -148,7 +148,7 @@ struct LoadStatus {
     }
 
     var color: Color {
-        guard let r = ratio else { return .secondary }
+        guard let r = ratio else { return .textSub }
         switch r {
         case ..<0.8: return .pBlue
         case ..<1.3: return .pGreen
@@ -202,7 +202,7 @@ struct ChangeBadge: View {
                 Text(String(format: "%.0f%%", abs(pct)))
             }
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(neutral || abs(pct) < 0.5 ? Color.secondary : (good ? Color.pGreen : Color.pOrange))
+                .foregroundStyle(neutral || abs(pct) < 0.5 ? Color.textSub : (good ? Color.pGreen : Color.pOrange))
         }
     }
 }

@@ -14,7 +14,7 @@ struct WorkoutDetailView: View {
         ScrollView {
             VStack(spacing: 12) {
                 header
-                HealthCard(title: tr("Workout Details"), systemImage: "list.bullet", tint: .secondary) {
+                HealthCard(title: tr("Workout Details"), systemImage: "list.bullet", tint: .textSub) {
                     LazyVGrid(columns: grid, alignment: .leading, spacing: 14) {
                         MetricTile(label: tr("Workout Time"), value: SwimFormat.duration(workout.duration), tint: .pYellow)
                         MetricTile(label: tr("Distance"), value: "\(Int(workout.swimMeters))", unit: "m", tint: .pCyan)
@@ -54,7 +54,7 @@ struct WorkoutDetailView: View {
         let s = TrainingSettings.current
         return HealthCard(title: tr("vs. 30-Day Average"), systemImage: "arrow.left.arrow.right.circle", tint: .pTeal) {
             if others.isEmpty {
-                Text(tr("Not enough earlier swims to compare.")).foregroundStyle(.secondary)
+                Text(tr("Not enough earlier swims to compare.")).foregroundStyle(.textSub)
             } else {
                 VStack(spacing: 10) {
                     compareRow(tr("Distance"), workout.swimMeters, base.meters / n, { "\(Int($0)) m" })
@@ -72,7 +72,7 @@ struct WorkoutDetailView: View {
     private func compareRow(_ label: String, _ cur: Double?, _ avg: Double?, _ fmt: (Double) -> String,
                             lowerIsBetter: Bool = false) -> some View {
         HStack(alignment: .center) {
-            Text(label).font(.subheadline).foregroundStyle(.secondary)
+            Text(label).font(.subheadline).foregroundStyle(.textSub)
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 HStack(spacing: 6) {
@@ -81,7 +81,7 @@ struct WorkoutDetailView: View {
                         .font(.system(.body, design: .rounded).weight(.semibold)).monospacedDigit()
                 }
                 Text(String(format: tr("Avg %@"), avg.map(fmt) ?? "--"))
-                    .font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                    .font(.caption).monospacedDigit().foregroundStyle(.textSub)
             }
         }
     }
@@ -92,13 +92,13 @@ struct WorkoutDetailView: View {
             BigValue(value: String(format: "%.1f", v), unit: "%")
             Text(v < 5 ? tr("Under 5%: your aerobic base held up well.")
                        : tr("5% or more: heart rate drifted up relative to pace. Build more aerobic base."))
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(.textSub)
         }
     }
 
     private func hrStat(_ label: String, _ v: Double?, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(label).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text(label).font(.caption.weight(.semibold)).foregroundStyle(.textSub)
             BigValue(value: v.map { "\(Int($0))" } ?? "--", unit: "bpm",
                      font: .system(.title, design: .rounded).weight(.semibold))
                 .foregroundStyle(color)
@@ -119,9 +119,9 @@ struct WorkoutDetailView: View {
             VStack(alignment: .leading) {
                 Text(workout.isOpenWater ? tr("Open Water Swim") : tr("Pool Swim")).font(.system(.title2, design: .rounded).weight(.bold))
                 Text("\(workout.startDate.formatted(date: .omitted, time: .shortened)) – \(workout.endDate.formatted(date: .omitted, time: .shortened))")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(.textSub)
                 if let src = workout.sourceRevision.source.name as String? {
-                    Label(src, systemImage: "applewatch").font(.footnote).foregroundStyle(.secondary)
+                    Label(src, systemImage: "applewatch").font(.footnote).foregroundStyle(.textSub)
                 }
             }
             Spacer()
@@ -141,7 +141,7 @@ struct WorkoutDetailView: View {
             }
             HRRangeBar(minHR: d.minHR, maxHR: d.maxHR, current: avg, showsLabels: false)
             Text(tr("Dot shows average heart rate within the session range."))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(.textSub)
             Chart(d.hrPoints) {
                 AreaMark(x: .value(tr("Time"), $0.date), yStart: .value("Min", d.minHR ?? 0), yEnd: .value("BPM", $0.bpm))
                     .foregroundStyle(.pRed.opacity(0.15).gradient)
@@ -186,11 +186,11 @@ struct WorkoutDetailView: View {
                 GridRow {
                     Text(tr("Lap")); Text(tr("Time")); Text(tr("Strokes")); Text("SWOLF")
                 }
-                .font(.caption.bold()).foregroundStyle(.secondary)
+                .font(.caption.bold()).foregroundStyle(.textSub)
                 Divider()
                 ForEach(d.laps) { lap in
                     GridRow {
-                        Text("\(lap.id)").foregroundStyle(.secondary)
+                        Text("\(lap.id)").foregroundStyle(.textSub)
                         Text(SwimFormat.duration(lap.duration))
                         Text("\(Int(lap.strokes))")
                         Text("\(Int(lap.swolf))").foregroundStyle(.pCyan)
@@ -213,7 +213,7 @@ struct ZoneBars: View {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(String(format: tr("Zone %d"), z.rawValue)).font(.footnote.weight(.semibold))
-                        Text("\(Int(z.lowerFraction * maxHR))+ BPM").font(.caption2).foregroundStyle(.secondary)
+                        Text("\(Int(z.lowerFraction * maxHR))+ BPM").font(.caption2).foregroundStyle(.textSub)
                     }
                     .frame(width: 72, alignment: .leading)
                     GeometryReader { g in

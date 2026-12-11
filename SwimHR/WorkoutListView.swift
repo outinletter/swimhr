@@ -114,7 +114,7 @@ struct WorkoutListView: View {
                     HStack(spacing: 6) {
                         ChangeBadge(current: cur.meters, previous: prev.meters, neutral: true)
                         Text(tr("Compared with the previous period"))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(.textSub)
                     }
                 }
             }
@@ -175,7 +175,7 @@ struct WorkoutRow: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 4) {
                 Text(workout.startDate, format: .dateTime.month(.abbreviated).day())
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(.textSub)
                 Text(SwimFormat.duration(workout.duration)).font(.footnote.monospacedDigit())
                 if let hr = workout.avgHR {
                     Label("\(Int(hr))", systemImage: "heart.fill")

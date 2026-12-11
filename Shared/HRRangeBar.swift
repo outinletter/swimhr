@@ -8,6 +8,28 @@ struct HRRangeBar: View {
     var barHeight: CGFloat = 10
     var dotSize: CGFloat = 16
     var showsLabels = true
+    /// When set, the bar is painted by the heart-rate zones that fall inside the min–max range.
+    var zoneMaxHR: Double?
+
+    /// Hard-edged colour stops at the zone boundaries, placed where the dot's centre would be.
+    private func stops(width: CGFloat) -> [Gradient.Stop] {
+        guard let zoneMaxHR, let lo = minHR, let hi = maxHR, width > 0 else {
+            let colors = HRZone.allCases.map(\.color)
+            return colors.enumerated().map { .init(color: $1, location: Double($0) / Double(colors.count - 1)) }
+        }
+        var color = (HRZone.zone(for: lo, maxHR: zoneMaxHR) ?? .z1).color
+        var result: [Gradient.Stop] = [.init(color: color, location: 0)]
+        for zone in HRZone.allCases.dropFirst() {
+            let bound = zone.lowerFraction * zoneMaxHR
+            guard bound > lo, bound <= hi, hi > lo else { continue }
+            let x = (CGFloat((bound - lo) / (hi - lo)) * (width - dotSize) + dotSize / 2) / width
+            result.append(.init(color: color, location: x))
+            color = zone.color
+            result.append(.init(color: color, location: x))
+        }
+        result.append(.init(color: color, location: 1))
+        return result
+    }
 
     /// 0...1 position of the current value inside the min–max range.
     static func position(min: Double?, max: Double?, current: Double?) -> Double? {
@@ -22,7 +44,7 @@ struct HRRangeBar: View {
                 let w = geo.size.width
                 ZStack(alignment: .leading) {
                     Capsule()
-                        .fill(LinearGradient(colors: HRZone.allCases.map(\.color),
+                        .fill(LinearGradient(stops: stops(width: w),
                                              startPoint: .leading, endPoint: .trailing))
                         .frame(height: barHeight)
                     if let p = Self.position(min: minHR, max: maxHR, current: current) {
@@ -44,7 +66,7 @@ struct HRRangeBar: View {
                 Text(maxHR.map { "\(Int($0))" } ?? "--")
             }
             .font(.caption2.monospacedDigit())
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.textSub)
             }
         }
         .accessibilityElement(children: .ignore)

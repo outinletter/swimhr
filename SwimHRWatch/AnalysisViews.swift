@@ -7,7 +7,7 @@ struct StatRow: View {
 
     var body: some View {
         HStack {
-            Text(title).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+            Text(title).foregroundStyle(.textSub).lineLimit(1).minimumScaleFactor(0.7)
             Spacer()
             Text(value).monospacedDigit()
         }
@@ -64,7 +64,7 @@ struct LapListView: View {
     var body: some View {
         List(workout.lapList.reversed()) { lap in
             HStack {
-                Text(verbatim: "\(lap.id)").foregroundStyle(.secondary)
+                Text(verbatim: "\(lap.id)").foregroundStyle(.textSub)
                 if let name = styleName(lap.style) { Text(name).lineLimit(1) }
                 Spacer()
                 Text(SwimFormat.duration(lap.duration)).monospacedDigit()

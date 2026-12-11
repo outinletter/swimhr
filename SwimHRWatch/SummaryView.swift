@@ -14,11 +14,11 @@ struct SummaryView: View {
                 row("Strokes", "\(Int(workout.strokes))")
                 row("Energy", "\(Int(workout.energy)) kcal")
                 row("Average HR", workout.averageHR.map { "\(Int($0)) bpm" } ?? "--")
-                Text("Heart rate range").font(.caption).foregroundStyle(.secondary)
+                Text("Heart rate range").font(.caption).foregroundStyle(.textSub)
                 HRRangeBar(minHR: workout.minHR, maxHR: workout.maxHR, current: nil)
-                Text("Heart rate zones").font(.caption).foregroundStyle(.secondary)
+                Text("Heart rate zones").font(.caption).foregroundStyle(.textSub)
                 ZoneStats()
-                Text("Lap analysis").font(.caption).foregroundStyle(.secondary)
+                Text("Lap analysis").font(.caption).foregroundStyle(.textSub)
                 LapStats()
                 if !workout.lapList.isEmpty {
                     NavigationLink("Laps") { LapListView() }
@@ -35,7 +35,7 @@ struct SummaryView: View {
 
     private func row(_ title: LocalizedStringKey, _ value: String) -> some View {
         HStack {
-            Text(title).foregroundStyle(.secondary)
+            Text(title).foregroundStyle(.textSub)
             Spacer()
             Text(value).monospacedDigit()
         }

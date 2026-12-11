@@ -21,7 +21,7 @@ struct AnalysisView: View {
                 trendCard(weeks)
                 bestsCard
                 Text(tr("Training load uses Banister TRIMP from average heart rate. ACWR compares the last 7 days with the 28-day weekly average (Gabbett, 2016). CSS = (T400 − T200) / 2 per 100 m (Wakayoshi, 1992)."))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(.textSub)
             }
             .padding(.horizontal)
             .padding(.bottom, 24)
@@ -41,7 +41,7 @@ struct AnalysisView: View {
                             current: cur.trimp, previous: prev.trimp)
             }
             Text(tr("Compared with the previous period"))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(.textSub)
         }
     }
 
@@ -52,7 +52,7 @@ struct AnalysisView: View {
                 BigValue(value: load.ratio.map { String(format: "%.2f", $0) } ?? "--")
                 Text(load.title).font(.headline).foregroundStyle(load.color)
             }
-            Text(load.message).font(.footnote).foregroundStyle(.secondary)
+            Text(load.message).font(.footnote).foregroundStyle(.textSub)
             HStack {
                 MetricTile(label: tr("7-day load"), value: "\(Int(load.acute))", tint: .pPurple)
                 MetricTile(label: tr("Weekly avg (28 days)"), value: "\(Int(load.chronicWeekly))")
@@ -78,7 +78,7 @@ struct AnalysisView: View {
                 zoneRow(tr("Speed"), "< \(d(p - 3))", .pRed)
             } else {
                 Text(tr("Enter your 400 m and 200 m test times in Settings to calculate your threshold pace."))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSub)
             }
         }
     }
@@ -88,7 +88,7 @@ struct AnalysisView: View {
             Circle().fill(color).frame(width: 10, height: 10)
             Text(name)
             Spacer()
-            Text(range + " /100m").monospacedDigit().foregroundStyle(.secondary)
+            Text(range + " /100m").monospacedDigit().foregroundStyle(.textSub)
         }
         .font(.subheadline)
     }
@@ -98,7 +98,7 @@ struct AnalysisView: View {
         let eff = weeks.compactMap { w in w.stats.efficiency.map { (start: w.start, value: $0) } }
         return HealthCard(title: tr("Trends"), systemImage: "chart.line.uptrend.xyaxis", tint: .pOrange,
                           trailing: tr("Last 12 weeks")) {
-            Text(tr("Avg. Pace")).font(.footnote).foregroundStyle(.secondary)
+            Text(tr("Avg. Pace")).font(.footnote).foregroundStyle(.textSub)
             Chart(pace, id: \.start) {
                 LineMark(x: .value(tr("Week"), $0.start, unit: .weekOfYear), y: .value(tr("Pace"), $0.value))
                     .foregroundStyle(.pCyan)
@@ -113,7 +113,7 @@ struct AnalysisView: View {
                 }
             }
             .frame(height: 120)
-            Text(tr("Efficiency (speed per heartbeat)")).font(.footnote).foregroundStyle(.secondary)
+            Text(tr("Efficiency (speed per heartbeat)")).font(.footnote).foregroundStyle(.textSub)
             Chart(eff, id: \.start) {
                 LineMark(x: .value(tr("Week"), $0.start, unit: .weekOfYear), y: .value("EF", $0.value))
                     .foregroundStyle(.pOrange)
@@ -123,7 +123,7 @@ struct AnalysisView: View {
             .chartYScale(domain: .automatic(includesZero: false))
             .frame(height: 120)
             Text(tr("Rising efficiency means you swim faster at the same heart rate."))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(.textSub)
         }
     }
 
@@ -140,7 +140,7 @@ struct AnalysisView: View {
             if let w = fastest, let p = w.pacePer100 { bestRow(tr("Fastest pace (400 m+)"), SwimFormat.duration(p) + "/100m", w.startDate) }
             if let w = longestTime { bestRow(tr("Longest time"), SwimFormat.duration(w.duration), w.startDate) }
             if let b = bigWeek { bestRow(tr("Biggest week"), "\(Int(b.value)) m", b.key) }
-            if ws.isEmpty { Text(tr("Not enough data")).foregroundStyle(.secondary) }
+            if ws.isEmpty { Text(tr("Not enough data")).foregroundStyle(.textSub) }
         }
     }
 
@@ -151,7 +151,7 @@ struct AnalysisView: View {
             VStack(alignment: .trailing) {
                 Text(value).font(.headline.monospacedDigit())
                 Text(date.formatted(.dateTime.year().month().day().locale(AppLanguage.current.locale)))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(.textSub)
             }
         }
     }
