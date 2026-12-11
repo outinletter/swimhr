@@ -49,6 +49,8 @@ func tr(_ en: String) -> String {
 
 private enum Translations {
     static let ja: [String: String] = [
+        "%.0f%% faster": "%.0f%%速い",
+        "%.0f%% slower": "%.0f%%遅い",
         "Summary": "概要",
         "Distance": "距離",
         "Last 8 weeks": "過去8週間",
@@ -158,6 +160,8 @@ private enum Translations {
     ]
 
     static let zh: [String: String] = [
+        "%.0f%% faster": "快%.0f%%",
+        "%.0f%% slower": "慢%.0f%%",
         "Summary": "摘要",
         "Distance": "距离",
         "Last 8 weeks": "最近8周",

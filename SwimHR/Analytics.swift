@@ -92,7 +92,8 @@ struct PeriodStats {
     private var hrDuration = 0.0
 
     init(_ workouts: [HKWorkout], settings: TrainingSettings = .current) {
-        for w in workouts {
+        // Accidental starts (no distance, under a minute) stay in the list but not in statistics.
+        for w in workouts where w.swimMeters > 0 || w.duration >= 60 {
             count += 1
             meters += w.swimMeters
             duration += w.duration
@@ -192,14 +193,20 @@ struct ChangeBadge: View {
     let previous: Double?
     var lowerIsBetter = false
     var neutral = false
+    /// Pace is seconds per 100 m, so a lower value reads as "faster" instead of a down arrow.
+    var isPace = false
 
     var body: some View {
         if let c = current, let p = previous, p > 0 {
             let pct = (c - p) / p * 100
             let good = lowerIsBetter ? pct < 0 : pct > 0
             HStack(spacing: 2) {
-                Image(systemName: pct >= 0 ? "arrow.up" : "arrow.down")
-                Text(String(format: "%.0f%%", abs(pct)))
+                if isPace && abs(pct) >= 0.5 {
+                    Text(String(format: tr(pct < 0 ? "%.0f%% faster" : "%.0f%% slower"), abs(pct)))
+                } else {
+                    Image(systemName: pct >= 0 ? "arrow.up" : "arrow.down")
+                    Text(String(format: "%.0f%%", abs(pct)))
+                }
             }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(neutral || abs(pct) < 0.5 ? Color.textSub : (good ? Color.pGreen : Color.pOrange))

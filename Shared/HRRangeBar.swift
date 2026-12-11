@@ -14,17 +14,17 @@ struct HRRangeBar: View {
     /// Hard-edged colour stops at the zone boundaries, placed where the dot's centre would be.
     private func stops(width: CGFloat) -> [Gradient.Stop] {
         guard let zoneMaxHR, let lo = minHR, let hi = maxHR, width > 0 else {
-            let colors = HRZone.allCases.map(\.color)
+            let colors = HRZone.allCases.map(\.fillColor)
             return colors.enumerated().map { .init(color: $1, location: Double($0) / Double(colors.count - 1)) }
         }
-        var color = (HRZone.zone(for: lo, maxHR: zoneMaxHR) ?? .z1).color
+        var color = (HRZone.zone(for: lo, maxHR: zoneMaxHR) ?? .z1).fillColor
         var result: [Gradient.Stop] = [.init(color: color, location: 0)]
         for zone in HRZone.allCases.dropFirst() {
             let bound = zone.lowerFraction * zoneMaxHR
             guard bound > lo, bound <= hi, hi > lo else { continue }
             let x = (CGFloat((bound - lo) / (hi - lo)) * (width - dotSize) + dotSize / 2) / width
             result.append(.init(color: color, location: x))
-            color = zone.color
+            color = zone.fillColor
             result.append(.init(color: color, location: x))
         }
         result.append(.init(color: color, location: 1))

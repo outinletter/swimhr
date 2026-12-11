@@ -17,6 +17,17 @@ enum HRZone: Int, CaseIterable, Identifiable {
         }
     }
 
+    /// Bright shade for bars and dots; `color` is darkened in light mode for text.
+    var fillColor: Color {
+        switch self {
+        case .z1: .gray
+        case .z2: Color(red: 0.55, green: 0.68, blue: 0.98)
+        case .z3: Color(red: 0.55, green: 0.86, blue: 0.66)
+        case .z4: Color(red: 1.00, green: 0.72, blue: 0.50)
+        case .z5: Color(red: 1.00, green: 0.55, blue: 0.58)
+        }
+    }
+
     static func zone(for hr: Double, maxHR: Double) -> HRZone? {
         let f = hr / maxHR
         return allCases.last { f >= $0.lowerFraction }

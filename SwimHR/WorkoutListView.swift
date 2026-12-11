@@ -126,6 +126,16 @@ struct WorkoutListView: View {
                         .foregroundStyle(.pCyan.gradient)
                         .cornerRadius(3)
                 }
+                .chartXAxis {
+                    if period == .week {
+                        AxisMarks(values: .stride(by: .day)) {
+                            AxisValueLabel(format: .dateTime.weekday(.abbreviated).locale(AppLanguage.current.locale),
+                                           centered: true)
+                        }
+                    } else {
+                        AxisMarks()
+                    }
+                }
                 .chartYAxis { AxisMarks(values: .automatic(desiredCount: 2)) }
                 .frame(height: 100)
             }
@@ -178,12 +188,16 @@ struct WorkoutRow: View {
                     .font(.footnote).foregroundStyle(.textSub)
                 Text(SwimFormat.duration(workout.duration)).font(.footnote.monospacedDigit())
                 if let hr = workout.avgHR {
-                    Label("\(Int(hr))", systemImage: "heart.fill")
+                    HStack(spacing: 3) {
+                        Image(systemName: "heart.fill")
+                        Text(verbatim: "\(Int(hr))")
+                    }
                         .font(.footnote.monospacedDigit()).foregroundStyle(.pRed)
                 }
             }
         }
         .padding(.vertical, 4)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 }
 

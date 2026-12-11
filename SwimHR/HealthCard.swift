@@ -8,6 +8,11 @@ struct HealthCard<Content: View>: View {
     var trailing: String?
     @ViewBuilder var content: Content
 
+    /// Matches the system inset-grouped list so cards and list rows share one shape.
+    private var cornerRadius: CGFloat {
+        if #available(iOS 26, *) { 26 } else { 10 }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -25,7 +30,7 @@ struct HealthCard<Content: View>: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
 }
 

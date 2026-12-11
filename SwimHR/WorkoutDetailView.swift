@@ -16,14 +16,14 @@ struct WorkoutDetailView: View {
                 header
                 HealthCard(title: tr("Workout Details"), systemImage: "list.bullet", tint: .textSub) {
                     LazyVGrid(columns: grid, alignment: .leading, spacing: 14) {
-                        MetricTile(label: tr("Workout Time"), value: SwimFormat.duration(workout.duration), tint: .pYellow)
-                        MetricTile(label: tr("Distance"), value: "\(Int(workout.swimMeters))", unit: "m", tint: .pCyan)
-                        MetricTile(label: tr("Avg. Pace"), value: SwimFormat.pace(seconds: workout.duration, meters: workout.swimMeters), unit: "/100m", tint: .pCyan)
-                        MetricTile(label: tr("Laps"), value: detail.map { "\($0.laps.count)" } ?? "--", tint: .pCyan)
-                        MetricTile(label: tr("Strokes"), value: "\(Int(workout.swimStrokes))", tint: .pGreen)
-                        MetricTile(label: tr("Avg. SWOLF"), value: avgSWOLF.map { "\(Int($0))" } ?? "--", tint: .pGreen)
+                        MetricTile(label: tr("Workout Time"), value: SwimFormat.duration(workout.duration))
+                        MetricTile(label: tr("Distance"), value: "\(Int(workout.swimMeters))", unit: "m")
+                        MetricTile(label: tr("Avg. Pace"), value: SwimFormat.pace(seconds: workout.duration, meters: workout.swimMeters), unit: "/100m")
+                        MetricTile(label: tr("Laps"), value: detail.map { "\($0.laps.count)" } ?? "--")
+                        MetricTile(label: tr("Strokes"), value: "\(Int(workout.swimStrokes))")
+                        MetricTile(label: tr("Avg. SWOLF"), value: avgSWOLF.map { "\(Int($0))" } ?? "--")
                         MetricTile(label: tr("Avg. Heart Rate"), value: workout.avgHR.map { "\(Int($0))" } ?? "--", unit: "bpm", tint: .pRed)
-                        MetricTile(label: tr("Training Load"), value: "\(Int(workout.trimp(.current)))", tint: .pPurple)
+                        MetricTile(label: tr("Training Load"), value: "\(Int(workout.trimp(.current)))")
                     }
                 }
                 compareCard
@@ -59,7 +59,7 @@ struct WorkoutDetailView: View {
                 VStack(spacing: 10) {
                     compareRow(tr("Distance"), workout.swimMeters, base.meters / n, { "\(Int($0)) m" })
                     Divider()
-                    compareRow(tr("Pace"), workout.pacePer100, base.pace, { SwimFormat.duration($0) + " /100m" }, lowerIsBetter: true)
+                    compareRow(tr("Pace"), workout.pacePer100, base.pace, { SwimFormat.duration($0) + " /100m" }, lowerIsBetter: true, isPace: true)
                     Divider()
                     compareRow(tr("Avg. Heart Rate"), workout.avgHR, base.avgHR, { "\(Int($0)) bpm" }, lowerIsBetter: true)
                     Divider()
@@ -70,13 +70,13 @@ struct WorkoutDetailView: View {
     }
 
     private func compareRow(_ label: String, _ cur: Double?, _ avg: Double?, _ fmt: (Double) -> String,
-                            lowerIsBetter: Bool = false) -> some View {
+                            lowerIsBetter: Bool = false, isPace: Bool = false) -> some View {
         HStack(alignment: .center) {
             Text(label).font(.subheadline).foregroundStyle(.textSub)
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 HStack(spacing: 6) {
-                    ChangeBadge(current: cur, previous: avg, lowerIsBetter: lowerIsBetter)
+                    ChangeBadge(current: cur, previous: avg, lowerIsBetter: lowerIsBetter, isPace: isPace)
                     Text(cur.map(fmt) ?? "--")
                         .font(.system(.body, design: .rounded).weight(.semibold)).monospacedDigit()
                 }
@@ -139,7 +139,7 @@ struct WorkoutDetailView: View {
                 Spacer()
                 hrStat(tr("Max"), d.maxHR, .pRed)
             }
-            HRRangeBar(minHR: d.minHR, maxHR: d.maxHR, current: avg, showsLabels: false)
+            HRRangeBar(minHR: d.minHR, maxHR: d.maxHR, current: avg, showsLabels: false, zoneMaxHR: maxHR)
             Text(tr("Dot shows average heart rate within the session range."))
                 .font(.caption).foregroundStyle(.textSub)
             Chart(d.hrPoints) {
@@ -219,7 +219,7 @@ struct ZoneBars: View {
                     GeometryReader { g in
                         ZStack(alignment: .leading) {
                             Capsule().fill(Color(.tertiarySystemFill))
-                            Capsule().fill(z.color)
+                            Capsule().fill(z.fillColor)
                                 .frame(width: g.size.width * (seconds[z, default: 0] / total))
                         }
                     }
