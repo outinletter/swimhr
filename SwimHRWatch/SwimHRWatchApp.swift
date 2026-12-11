@@ -28,7 +28,7 @@ struct RootView: View {
             case .idle:
                 NavigationStack { StartView() }
             case .countdown(let count):
-                CountdownView(count: count)
+                NavigationStack { CountdownView(count: count) }
             case .active:
                 SessionView()
             case .saving:

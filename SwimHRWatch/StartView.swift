@@ -53,7 +53,13 @@ struct CountdownView: View {
             }
             .frame(width: 110, height: 110)
             .accessibilityElement(children: .combine)
-            Button("Cancel") { workout.cancelStart() }
+        }
+        // Top-left close button, like the Workout app's countdown.
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button { workout.cancelStart() } label: { Image(systemName: "xmark") }
+                    .accessibilityLabel("Cancel")
+            }
         }
     }
 }
