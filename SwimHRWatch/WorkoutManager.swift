@@ -17,7 +17,10 @@ final class WorkoutManager: NSObject, ObservableObject {
     @Published var errorMessage: LocalizedStringResource?
     private var startTask: Task<Void, Never>?
     @Published var showingSummary = false
-    @Published var poolLength: Double = 25
+    /// Pool length in metres, remembered between launches.
+    @Published var poolLength: Double = UserDefaults.standard.object(forKey: "poolLength") as? Double ?? 25 {
+        didSet { UserDefaults.standard.set(poolLength, forKey: "poolLength") }
+    }
 
     struct Lap: Identifiable {
         let id: Int
@@ -93,6 +96,14 @@ final class WorkoutManager: NSObject, ObservableObject {
         } catch {
             errorMessage = "Health access could not be requested. \(error.localizedDescription)"
         }
+    }
+
+    func recentSwims() async -> [HKWorkout] {
+        let query = HKSampleQueryDescriptor(
+            predicates: [.workout(HKQuery.predicateForWorkouts(with: .swimming))],
+            sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)],
+            limit: 30)
+        return (try? await query.result(for: healthStore)) ?? []
     }
 
     /// Countdown, then start the session, like the Workout app.

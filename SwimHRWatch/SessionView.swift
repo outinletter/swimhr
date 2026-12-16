@@ -66,19 +66,22 @@ struct MetricsView: View {
                 Text("\(Int(workout.distance)) m")
                     .font(.system(.title3, design: .rounded).weight(.semibold).monospacedDigit())
             }
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
+            // Heart rate is the main figure; the zone is a small caption beside it.
+            HStack(alignment: .lastTextBaseline, spacing: 4) {
                 Image(systemName: "heart.fill").foregroundStyle(.pRed).font(.footnote)
                 Text(workout.heartRate.map { "\(Int($0))" } ?? "--")
                     .font(.system(size: heartSize, weight: .semibold, design: .rounded).monospacedDigit())
-                Text("bpm").font(.caption2).foregroundStyle(.white.opacity(0.7))
-                Spacer()
-                if let zone {
-                    Text(verbatim: "Z\(zone.rawValue)")
-                        .font(.system(.title2, design: .rounded).bold())
-                        .foregroundStyle(zone.color)
+                    .lineLimit(1)
+                    .fixedSize()
+                VStack(alignment: .leading, spacing: 0) {
+                    if let zone {
+                        Text(verbatim: "Z\(zone.rawValue)")
+                            .font(.system(.footnote, design: .rounded).bold())
+                            .foregroundStyle(zone.color)
+                    }
+                    Text("bpm").font(.caption2).foregroundStyle(.white.opacity(0.7))
                 }
             }
-            .lineLimit(1)
             HRRangeBar(minHR: workout.minHR, maxHR: workout.maxHR, current: workout.heartRate,
                        barHeight: 12, dotSize: 18, showsLabels: false, zoneMaxHR: workout.maxHRSetting)
             HStack {
@@ -87,9 +90,11 @@ struct MetricsView: View {
                 (Text("MAX ").foregroundStyle(.pRed) + Text(workout.maxHR.map { "\(Int($0))" } ?? "--"))
             }
             .font(.system(size: 12, weight: .semibold).monospacedDigit())
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text("Avg").font(.caption2).foregroundStyle(.white.opacity(0.7))
                 Text(paceText(elapsed))
                     .font(.system(.title3, design: .rounded).weight(.semibold).monospacedDigit())
+                Text(verbatim: "/100m").font(.caption2).foregroundStyle(.white.opacity(0.7))
                 Spacer()
                 Text("\(workout.laps) laps")
                     .font(.footnote.monospacedDigit())
@@ -101,7 +106,7 @@ struct MetricsView: View {
     }
 
     private func paceText(_ elapsed: TimeInterval) -> String {
-        workout.distance > 0 ? SwimFormat.pace(seconds: elapsed, meters: workout.distance) + "/100" : "--:--"
+        workout.distance > 0 ? SwimFormat.pace(seconds: elapsed, meters: workout.distance) : "--:--"
     }
 }
 

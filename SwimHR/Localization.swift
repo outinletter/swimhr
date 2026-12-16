@@ -1,7 +1,7 @@
 import Foundation
 
 enum AppLanguage: String, CaseIterable, Identifiable {
-    case system, en, ja, zh
+    case system, en, ko, ja, zh
     var id: String { rawValue }
 
     static let storageKey = "appLanguage"
@@ -14,6 +14,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     var resolved: AppLanguage {
         guard self == .system else { return self }
         let pref = Locale.preferredLanguages.first ?? "en"
+        if pref.hasPrefix("ko") { return .ko }
         if pref.hasPrefix("ja") { return .ja }
         if pref.hasPrefix("zh") { return .zh }
         return .en
@@ -23,6 +24,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         switch self {
         case .system: .autoupdatingCurrent
         case .en: Locale(identifier: "en")
+        case .ko: Locale(identifier: "ko")
         case .ja: Locale(identifier: "ja")
         case .zh: Locale(identifier: "zh-Hans")
         }
@@ -32,6 +34,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         switch self {
         case .system: tr("System")
         case .en: "English"
+        case .ko: "한국어"
         case .ja: "日本語"
         case .zh: "简体中文"
         }
@@ -41,6 +44,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 /// Translate an English UI string into the selected app language.
 func tr(_ en: String) -> String {
     switch AppLanguage.current.resolved {
+    case .ko: Translations.ko[en] ?? en
     case .ja: Translations.ja[en] ?? en
     case .zh: Translations.zh[en] ?? en
     default: en
@@ -48,6 +52,117 @@ func tr(_ en: String) -> String {
 }
 
 private enum Translations {
+    static let ko: [String: String] = [
+        "%.0f%% faster": "%.0f%% 빠름",
+        "%.0f%% slower": "%.0f%% 느림",
+        "Summary": "요약",
+        "Distance": "거리",
+        "Last 8 weeks": "최근 8주",
+        "Highlights": "하이라이트",
+        "Pace": "페이스",
+        "Swims": "수영 기록",
+        "No swims yet": "수영 기록 없음",
+        "Start a swim with SwimHR on Apple Watch. It will appear here.": "Apple Watch의 SwimHR로 수영을 시작하면 여기에 표시됩니다.",
+        "This Week": "이번 주",
+        "Time": "시간",
+        "Pool Swim": "수영장 수영",
+        "Open Water Swim": "오픈 워터 수영",
+        "Settings": "설정",
+        "Privacy Policy": "개인정보 처리방침",
+        "SwimHR is not a medical device. Heart rate zones and training metrics are estimates for fitness use only.": "SwimHR은 의료기기가 아닙니다. 심박 구간과 훈련 지표는 운동용 추정값입니다.",
+        "Couldn't complete the action": "작업을 완료할 수 없습니다",
+        "Delete": "삭제",
+        "Cancel": "취소",
+        "Delete this swim from Health?": "건강 앱에서 이 수영을 삭제할까요?",
+        "Only swims recorded by SwimHR can be deleted.": "SwimHR로 기록한 수영만 삭제할 수 있습니다.",
+        "Done": "완료",
+        "Language": "언어",
+        "System": "시스템",
+        "Heart Rate": "심박수",
+        "Used for heart rate zones. A common estimate is 220 minus your age.": "심박 구간 계산에 사용합니다. 일반적으로 220에서 나이를 뺀 값을 씁니다.",
+        "%d swims": "수영 %d회",
+        "Max heart rate: %d bpm": "최대 심박수: %d bpm",
+        "Your average pace over the last 30 days is steady at %@/100m.": "최근 30일 평균 페이스는 100m당 %@로 유지되고 있습니다.",
+        "Your average pace over the last 30 days is %d s/100m faster than the 30 days before.": "최근 30일 평균 페이스가 이전 30일보다 100m당 %d초 빨라졌습니다.",
+        "Your average pace over the last 30 days is %d s/100m slower than the 30 days before.": "최근 30일 평균 페이스가 이전 30일보다 100m당 %d초 느려졌습니다.",
+        "Workout Details": "운동 세부사항",
+        "Workout Time": "운동 시간",
+        "Avg. Pace": "평균 페이스",
+        "Strokes": "스트로크",
+        "Avg. SWOLF": "평균 SWOLF",
+        "Laps": "랩",
+        "Lap": "랩",
+        "Avg %d BPM": "평균 %d BPM",
+        "Dot shows average heart rate within the session range.": "점은 이번 운동 범위 안의 평균 심박수입니다.",
+        "Heart Rate Zones": "심박 구간",
+        "Max %d BPM": "최대 %d BPM",
+        "Zone %d": "구간 %d",
+        "Recovery": "회복",
+        "60 s after each set": "세트 종료 60초 후",
+        "BPM avg": "평균 BPM",
+        "Lower SWOLF is better": "SWOLF는 낮을수록 좋습니다",
+        "vs. 30-Day Average": "30일 평균 대비",
+        "Avg %@": "평균 %@",
+        "Min": "최저",
+        "Avg": "평균",
+        "Max": "최고",
+        "Day": "일",
+        "Week": "주",
+        "Month": "월",
+        "Year": "연",
+        "Compared with the previous period": "이전 기간 대비",
+        "Active Energy": "활동 에너지",
+        "Avg. Heart Rate": "평균 심박수",
+        "Training Load": "훈련 부하",
+        "Analysis": "분석",
+        "Training load, CSS, trends and personal bests": "훈련 부하, CSS, 추세, 개인 기록",
+        "No swims in this period": "이 기간에는 수영 기록이 없습니다",
+        "Resting heart rate: %d bpm": "안정 시 심박수: %d bpm",
+        "CSS test": "CSS 테스트",
+        "400 m time (m:ss)": "400m 기록 (분:초)",
+        "200 m time (m:ss)": "200m 기록 (분:초)",
+        "Swim 400 m and 200 m all-out with full rest between. Used to calculate Critical Swim Speed.": "충분히 쉰 뒤 400m와 200m를 전력으로 수영하세요. 임계 수영 속도 계산에 사용합니다.",
+        "Training Load (ACWR)": "훈련 부하 (ACWR)",
+        "Last 7 vs 28 days": "최근 7일 vs 28일",
+        "7-day load": "7일 부하",
+        "Weekly avg (28 days)": "주간 평균 (28일)",
+        "Detraining": "훈련 부족",
+        "Optimal": "적정",
+        "Caution": "주의",
+        "High risk": "높은 위험",
+        "Not enough data": "데이터 부족",
+        "Swim with heart rate for a few weeks to see this.": "심박수를 기록하며 몇 주간 수영하면 표시됩니다.",
+        "Load is well below your usual. Fitness may decline.": "평소보다 부하가 많이 낮습니다. 체력이 떨어질 수 있습니다.",
+        "Load matches your recent training (0.8–1.3).": "최근 훈련과 비슷한 부하입니다 (0.8–1.3).",
+        "Load is rising quickly (1.3–1.5). Add recovery.": "부하가 빠르게 늘고 있습니다 (1.3–1.5). 회복을 더하세요.",
+        "A load spike above 1.5 is linked to higher injury risk.": "부하가 1.5를 넘게 급증하면 부상 위험이 높아집니다.",
+        "Critical Swim Speed": "임계 수영 속도",
+        "Easy": "쉬움",
+        "Endurance": "지구력",
+        "Threshold": "역치",
+        "Speed": "스피드",
+        "Enter your 400 m and 200 m test times in Settings to calculate your threshold pace.": "설정에 400m와 200m 테스트 기록을 입력하면 역치 페이스를 계산합니다.",
+        "Trends": "추세",
+        "Last 12 weeks": "최근 12주",
+        "Efficiency (speed per heartbeat)": "효율 (심박 1회당 속도)",
+        "Rising efficiency means you swim faster at the same heart rate.": "효율이 오르면 같은 심박수로 더 빠르게 수영한다는 뜻입니다.",
+        "Personal Bests": "개인 기록",
+        "Longest swim": "최장 거리",
+        "Fastest pace (400 m+)": "최고 페이스 (400m 이상)",
+        "Longest time": "최장 시간",
+        "Biggest week": "최다 주간 거리",
+        "Training load uses Banister TRIMP from average heart rate. ACWR compares the last 7 days with the 28-day weekly average (Gabbett, 2016). CSS = (T400 − T200) / 2 per 100 m (Wakayoshi, 1992).": "훈련 부하는 평균 심박수 기반 Banister TRIMP를 사용합니다. ACWR은 최근 7일과 28일 주간 평균을 비교합니다 (Gabbett, 2016). CSS = (T400 − T200) / 2, 100m당 (Wakayoshi, 1992).",
+        "Aerobic Decoupling": "유산소 디커플링",
+        "1st vs 2nd half": "전반 vs 후반",
+        "Under 5%: your aerobic base held up well.": "5% 미만: 유산소 능력이 잘 유지되었습니다.",
+        "5% or more: heart rate drifted up relative to pace. Build more aerobic base.": "5% 이상: 페이스에 비해 심박수가 올랐습니다. 유산소 기초를 더 다지세요.",
+        "Compared with Your Average": "내 평균과 비교",
+        "Previous 30 days": "이전 30일",
+        "Not enough earlier swims to compare.": "비교할 이전 기록이 부족합니다.",
+        "This swim": "이번 수영",
+        "Average": "평균",
+    ]
+
     static let ja: [String: String] = [
         "%.0f%% faster": "%.0f%%速い",
         "%.0f%% slower": "%.0f%%遅い",

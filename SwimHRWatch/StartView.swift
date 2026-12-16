@@ -7,6 +7,12 @@ struct StartView: View {
 
     var body: some View {
         List {
+            Picker("Pool Length", selection: $workout.poolLength) {
+                Text(verbatim: "25 m").tag(25.0)
+                Text(verbatim: "50 m").tag(50.0)
+                Text(verbatim: "33⅓ m").tag(100.0 / 3)
+                Text(verbatim: "25 yd").tag(22.86)
+            }
             Section {
                 Button {
                     workout.start()
@@ -20,10 +26,8 @@ struct StartView: View {
                     .padding(.vertical, 8)
                 }
             }
-            Picker("Pool Length", selection: $workout.poolLength) {
-                Text(verbatim: "25 m").tag(25.0)
-                Text(verbatim: "50 m").tag(50.0)
-                Text(verbatim: "25 yd").tag(22.86)
+            NavigationLink { HistoryView() } label: {
+                Label("History", systemImage: "clock.arrow.circlepath")
             }
             Picker("Max Heart Rate", selection: $maxHR) {
                 ForEach(Array(stride(from: 150.0, through: 220.0, by: 1)), id: \.self) {
