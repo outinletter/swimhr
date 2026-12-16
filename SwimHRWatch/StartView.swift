@@ -31,8 +31,8 @@ struct StartView: View {
                     Text(verbatim: "\(Int($0))").tag($0)
                 }
             }
-            NavigationLink { HistoryView() } label: {
-                Label("History", systemImage: "clock.arrow.circlepath")
+            NavigationLink { RecordsView() } label: {
+                Label("Records", systemImage: "trophy")
             }
         }
         .navigationTitle("SwimHR")

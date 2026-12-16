@@ -98,11 +98,10 @@ final class WorkoutManager: NSObject, ObservableObject {
         }
     }
 
-    func recentSwims() async -> [HKWorkout] {
+    func allSwims() async -> [HKWorkout] {
         let query = HKSampleQueryDescriptor(
             predicates: [.workout(HKQuery.predicateForWorkouts(with: .swimming))],
-            sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)],
-            limit: 30)
+            sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)])
         return (try? await query.result(for: healthStore)) ?? []
     }
 
@@ -206,6 +205,7 @@ final class WorkoutManager: NSObject, ObservableObject {
         do {
             try await builder.endCollection(at: date)
             workout = try await builder.finishWorkout()
+            if let workout { SwimRecords.update(with: [workout]) }
             showingSummary = workout != nil
             WKInterfaceDevice.current().play(.success)
         } catch {
