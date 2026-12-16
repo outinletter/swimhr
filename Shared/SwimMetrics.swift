@@ -7,24 +7,14 @@ enum HRZone: Int, CaseIterable, Identifiable {
     /// Lower bound as a fraction of max heart rate.
     var lowerFraction: Double { [0.5, 0.6, 0.7, 0.8, 0.9][rawValue - 1] }
 
+    /// Saturated zone colours close to Apple's workout heart-rate zones.
     var color: Color {
         switch self {
-        case .z1: .gray
-        case .z2: .pBlue
-        case .z3: .pGreen
-        case .z4: .pOrange
-        case .z5: .pRed
-        }
-    }
-
-    /// Bright shade for bars and dots; `color` is darkened in light mode for text.
-    var fillColor: Color {
-        switch self {
-        case .z1: .gray
-        case .z2: Color(red: 0.55, green: 0.68, blue: 0.98)
-        case .z3: Color(red: 0.55, green: 0.86, blue: 0.66)
-        case .z4: Color(red: 1.00, green: 0.72, blue: 0.50)
-        case .z5: Color(red: 1.00, green: 0.55, blue: 0.58)
+        case .z1: Color(red: 0.04, green: 0.52, blue: 1.00)
+        case .z2: Color(red: 0.00, green: 0.82, blue: 0.86)
+        case .z3: Color(red: 0.55, green: 0.90, blue: 0.10)
+        case .z4: Color(red: 1.00, green: 0.58, blue: 0.00)
+        case .z5: Color(red: 1.00, green: 0.18, blue: 0.33)
         }
     }
 

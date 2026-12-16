@@ -144,9 +144,9 @@ struct WorkoutDetailView: View {
                 .font(.caption).foregroundStyle(.textSub)
             Chart(d.hrPoints) {
                 AreaMark(x: .value(tr("Time"), $0.date), yStart: .value("Min", d.minHR ?? 0), yEnd: .value("BPM", $0.bpm))
-                    .foregroundStyle(.pRed.opacity(0.15).gradient)
+                    .foregroundStyle(.red.opacity(0.25).gradient)
                 LineMark(x: .value(tr("Time"), $0.date), y: .value("BPM", $0.bpm))
-                    .foregroundStyle(.pRed)
+                    .foregroundStyle(.red)
                     .interpolationMethod(.catmullRom)
             }
             .chartYScale(domain: .automatic(includesZero: false))
@@ -219,7 +219,7 @@ struct ZoneBars: View {
                     GeometryReader { g in
                         ZStack(alignment: .leading) {
                             Capsule().fill(Color(.tertiarySystemFill))
-                            Capsule().fill(z.fillColor)
+                            Capsule().fill(z.color)
                                 .frame(width: g.size.width * (seconds[z, default: 0] / total))
                         }
                     }
