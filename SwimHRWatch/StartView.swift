@@ -20,9 +20,6 @@ struct StartView: View {
                     .padding(.vertical, 8)
                 }
             }
-            NavigationLink { HistoryView() } label: {
-                Label("History", systemImage: "clock.arrow.circlepath")
-            }
             Picker("Pool Length", selection: $workout.poolLength) {
                 Text(verbatim: "25 m").tag(25.0)
                 Text(verbatim: "50 m").tag(50.0)
@@ -33,6 +30,9 @@ struct StartView: View {
                 ForEach(Array(stride(from: 150.0, through: 220.0, by: 1)), id: \.self) {
                     Text(verbatim: "\(Int($0))").tag($0)
                 }
+            }
+            NavigationLink { HistoryView() } label: {
+                Label("History", systemImage: "clock.arrow.circlepath")
             }
         }
         .navigationTitle("SwimHR")
